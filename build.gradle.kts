@@ -100,13 +100,26 @@ val githubAccessToken = getProperty("ghAccessToken")
 
 allprojects {
     repositories {
-        google()
+        google {
+            content {
+                includeGroupByRegex("""com\.android.*""")
+                includeGroupByRegex("""com\.google.*""")
+                includeGroupByRegex("""androidx.*""")
+            }
+        }
         mavenCentral()
-        maven("https://jitpack.io")
-        maven("https://maven.pkg.github.com/tribalfs/oneui-design") {
-            credentials {
-                username = githubUsername
-                password = githubAccessToken
+        exclusiveContent {
+            forRepository {
+                maven("https://maven.pkg.github.com/tribalfs/oneui-design") {
+                    credentials {
+                        username = githubUsername
+                        password = githubAccessToken
+                    }
+                }
+            }
+            filter {
+                includeGroup("io.github.tribalfs")
+                includeGroupByRegex("""sesl\..*""")
             }
         }
     }
