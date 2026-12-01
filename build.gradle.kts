@@ -16,6 +16,8 @@
 
 import com.android.build.api.dsl.CommonExtension
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 plugins {
     alias(libs.plugins.android.application) apply false
@@ -127,6 +129,9 @@ allprojects {
 
 subprojects {
     plugins.withId("com.android.base") {
+        extensions.configure<KotlinAndroidProjectExtension> {
+            compilerOptions.jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
+        }
         project.extensions.findByType(CommonExtension::class.java)?.apply {
             compileOptions.apply {
                 sourceCompatibility = JavaVersion.toVersion(libs.versions.jvmTarget.get())
