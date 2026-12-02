@@ -39,6 +39,7 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.transition.MaterialSharedAxis
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.lemke.oneuisample.HiltTestRule
@@ -51,6 +52,7 @@ import dev.oneuiproject.oneui.navigation.widget.DrawerNavigationView
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
@@ -346,6 +348,22 @@ class MainActivityTest {
                     .navigate(R.id.icons_dest)
             }
             shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
+
+    @Test
+    fun tabFragment_usesSharedAxisY() {
+        launch {
+            onActivity { activity ->
+                val navHost = activity.supportFragmentManager.findFragmentById(R.id.navigationHost) as NavHostFragment
+                val tab = navHost.childFragmentManager.primaryNavigationFragment.shouldNotBeNull()
+                val enter = tab.enterTransition.shouldBeInstanceOf<MaterialSharedAxis>()
+                val reenter = tab.reenterTransition.shouldBeInstanceOf<MaterialSharedAxis>()
+                enter.axis shouldBe MaterialSharedAxis.Y
+                enter.isForward shouldBe true
+                reenter.axis shouldBe MaterialSharedAxis.Y
+                reenter.isForward shouldBe false
+            }
         }
     }
 
