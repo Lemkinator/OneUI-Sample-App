@@ -37,7 +37,6 @@ import de.lemke.oneuisample.domain.CheckAppStartUseCase
 import de.lemke.oneuisample.openLeakCanary
 import de.lemke.oneuisample.ui.fragments.BottomSheetFragment
 import de.lemke.oneuisample.ui.util.configureSplashScreen
-import de.lemke.oneuisample.ui.util.finishWithFade
 import de.lemke.oneuisample.ui.util.onNavigationSingleClick
 import de.lemke.oneuisample.ui.util.onboardIfNeeded
 import de.lemke.oneuisample.ui.util.popOverOrStartActivity
@@ -72,7 +71,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun openOOBEAndFinish() {
         startActivity(Intent(this@MainActivity, OOBEActivity::class.java))
-        finishWithFade()
+        finish()
     }
 
     private fun initDrawer() {
