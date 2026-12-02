@@ -39,10 +39,9 @@ fun AppCompatActivity.onboardIfNeeded(
                 .putExtra(EXTRA_VERSION_CODE, versionCode)
                 .putExtra(EXTRA_VERSION_NAME, versionName),
         )
-        finishWithFade()
+        finish()
         return null
     }
     checkAppStart.recordLaunchedVersion(appStart.versionCode, appStart.versionName)
-    overrideFadeOpenTransition()
     return appStart
 }

@@ -15,12 +15,9 @@
  */
 package de.lemke.oneuisample.ui
 
-import android.R.anim.fade_in
-import android.R.anim.fade_out
 import android.content.DialogInterface
 import android.content.Intent
 import android.graphics.Color
-import android.os.Build
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
@@ -39,7 +36,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import de.lemke.oneuisample.R
 import de.lemke.oneuisample.databinding.ActivityOobeBinding
 import de.lemke.oneuisample.ui.util.collectState
-import de.lemke.oneuisample.ui.util.finishWithFade
 import dev.oneuiproject.oneui.widget.OnboardingTipsItemView
 
 @AndroidEntryPoint
@@ -49,10 +45,6 @@ class OOBEActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, fade_in, fade_out)
-            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, fade_in, fade_out)
-        }
         binding = ActivityOobeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.root.setTitle(getString(R.string.app_name))
@@ -76,7 +68,7 @@ class OOBEActivity : AppCompatActivity() {
 
     private fun onTosAccepted() {
         startActivity(Intent(this, MainActivity::class.java))
-        finishWithFade()
+        finish()
         viewModel.onTosAcceptedHandled()
     }
 

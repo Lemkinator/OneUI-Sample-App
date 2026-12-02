@@ -17,8 +17,6 @@ package de.lemke.oneuisample.ui.fragments
 
 import android.app.SearchManager
 import android.content.ComponentName
-import android.os.Build.VERSION.SDK_INT
-import android.os.Build.VERSION_CODES.Q
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -87,7 +85,7 @@ class SubtabWidgetsFragment : Fragment() {
             seslSetUpButtonVisibility(VISIBLE)
             seslSetOnUpButtonClickListener { suggestiveSnackBar(getString(R.string.search_up_button_clicked)) }
         }
-        if (SDK_INT >= Q) binding.root.seslSetGoToTopEnabled(true)
+        binding.root.seslSetGoToTopEnabled(true)
     }
 
     private fun onSwitchToggled() {

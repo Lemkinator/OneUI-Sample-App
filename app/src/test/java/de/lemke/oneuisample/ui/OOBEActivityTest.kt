@@ -81,8 +81,7 @@ class OOBEActivityTest {
     }
 
     @Test
-    @Config(sdk = [28])
-    fun onCreate_belowApi34_inflatesTipsWithoutTransitionOverride() {
+    fun onCreate_inflatesThreeTips() {
         launch {
             findViewById<ViewGroup>(R.id.oobe_intro_tips_container).childCount shouldBe 3
         }
