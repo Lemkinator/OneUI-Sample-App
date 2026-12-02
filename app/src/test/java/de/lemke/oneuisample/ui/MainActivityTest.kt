@@ -136,23 +136,23 @@ class MainActivityTest {
             (this as? ViewGroup)?.children?.firstNotNullOfOrNull { it.findByTooltip(tooltip) }
         }
 
-    private fun withNavClick(itemId: Int) {
-        launch {
-            onActivity { activity -> activity.select(itemId) shouldBe true }
-            shadowOf(Looper.getMainLooper()).idle()
-        }
-    }
-
     @Test
     fun onCreate_normalLaunch_createsWithoutCrash() {
         launch()
     }
 
     @Test
-    fun onCreate_onboardingRequired_returnsEarly() {
+    fun onCreate_onboardingRequired_startsOobeAndFinishes() {
         userSettings.lastVersionCode = -1
         userSettings.acceptedTosVersion = -1
-        launch()
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        try {
+            val activity = controller.get()
+            shadowOf(activity).nextStartedActivity.component?.className shouldBe OOBEActivity::class.java.name
+            activity.isFinishing shouldBe true
+        } finally {
+            controller.destroy()
+        }
     }
 
     @Test
@@ -184,7 +184,13 @@ class MainActivityTest {
 
     @Test
     fun navItem_oobeDest_opensOOBEAndFinishes() {
-        withNavClick(R.id.oobe_dest)
+        launch {
+            onActivity { activity ->
+                activity.select(R.id.oobe_dest) shouldBe true
+                shadowOf(activity as Activity).nextStartedActivity.component?.className shouldBe OOBEActivity::class.java.name
+                activity.isFinishing shouldBe true
+            }
+        }
     }
 
     @Test
@@ -256,6 +262,7 @@ class MainActivityTest {
                 started.component?.className shouldBe OOBEActivity::class.java.name
                 val singleTopFlag = started.flags and Intent.FLAG_ACTIVITY_SINGLE_TOP
                 singleTopFlag shouldBe 0
+                activity.isFinishing shouldBe true
             }
         }
     }
@@ -363,6 +370,12 @@ class MainActivityTest {
                 enter.isForward shouldBe true
                 reenter.axis shouldBe MaterialSharedAxis.Y
                 reenter.isForward shouldBe false
+                val exit = tab.exitTransition.shouldBeInstanceOf<MaterialSharedAxis>()
+                val returned = tab.returnTransition.shouldBeInstanceOf<MaterialSharedAxis>()
+                exit.axis shouldBe MaterialSharedAxis.Y
+                exit.isForward shouldBe true
+                returned.axis shouldBe MaterialSharedAxis.Y
+                returned.isForward shouldBe false
             }
         }
     }
