@@ -24,7 +24,6 @@
         <item name="postSplashScreenTheme">@style/AppTheme</item>
         <item name="windowSplashScreenBackground">@color/oui_des_round_and_bgcolor</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
-        <item name="windowSplashScreenAnimationDuration">800</item>
     </style>
 
     <style name="DatePickerTheme" parent="@style/Widget.AppCompat.Light.DatePicker" />

@@ -36,7 +36,6 @@ import de.lemke.oneuisample.databinding.ActivityMainBinding
 import de.lemke.oneuisample.domain.CheckAppStartUseCase
 import de.lemke.oneuisample.openLeakCanary
 import de.lemke.oneuisample.ui.fragments.BottomSheetFragment
-import de.lemke.oneuisample.ui.util.configureSplashScreen
 import de.lemke.oneuisample.ui.util.onNavigationSingleClick
 import de.lemke.oneuisample.ui.util.onboardIfNeeded
 import de.lemke.oneuisample.ui.util.popOverOrStartActivity
@@ -48,20 +47,17 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
-    private var isUIReady = false
 
     @Inject
     lateinit var checkAppStart: CheckAppStartUseCase
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val splashScreen = installSplashScreen()
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         onboardIfNeeded(checkAppStart, VERSION_CODE, VERSION_NAME, allowSkip = FIRST_RUN_SKIPPABLE) ?: return
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        configureSplashScreen(splashScreen, binding.root) { !isUIReady }
         initDrawer()
-        isUIReady = true
     }
 
     override fun onNewIntent(intent: Intent) {
