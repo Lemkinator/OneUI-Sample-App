@@ -39,6 +39,7 @@ jobs:
       # runs assembleRelease on a versionCode-bumping push to main, so this weekly job is what
       # continuously exercises release packaging in between.
       - name: Build release APK with a freshly generated baseline profile
+        timeout-minutes: 30
         run: |
           chmod +x ./gradlew
           ./gradlew :app:assembleRelease \
