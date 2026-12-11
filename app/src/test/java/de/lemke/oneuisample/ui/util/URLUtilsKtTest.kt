@@ -21,21 +21,6 @@ import io.kotest.matchers.shouldBe
 class URLUtilsKtTest : ShouldSpec(
     {
 
-        context("withHttps") {
-            should("add https:// prefix when no protocol present") {
-                "example.com".withHttps() shouldBe "https://example.com"
-            }
-            should("not modify string already starting with https://") {
-                "https://example.com".withHttps() shouldBe "https://example.com"
-            }
-            should("not modify string already starting with http://") {
-                "http://example.com".withHttps() shouldBe "http://example.com"
-            }
-            should("add prefix to empty string") {
-                "".withHttps() shouldBe "https://"
-            }
-        }
-
         context("withoutHttps") {
             should("remove https:// prefix") {
                 "https://example.com".withoutHttps() shouldBe "example.com"

@@ -28,9 +28,6 @@ import java.net.URLEncoder
 
 private const val TAG = "URLUtils"
 
-/** Returns this string with an `https://` prefix, unless it already starts with `http://` or `https://`. */
-fun String.withHttps() = if (this.startsWith("http://") || this.startsWith("https://")) this else "https://$this"
-
 /** Removes `https://`, `http://`, and a trailing `/` from this string. */
 fun String.withoutHttps() = this.removePrefix("https://").removePrefix("http://").removeSuffix("/")
 
