@@ -181,7 +181,20 @@ class MockingConventionsTest : ShouldSpec() {
         should("list every own type a scope mocks as project path, line and name") {
             val sources =
                 mapOf(
-                    "Own.kt" to "package own\n\ninterface Repo\n\nclass Store\n\nclass Outer {\n    class Inner\n}\n\nobject Registry\n",
+                    "Own.kt" to
+                        """
+                        package own
+
+                        interface Repo
+
+                        class Store
+
+                        class Outer {
+                            class Inner
+                        }
+
+                        object Registry
+                        """.trimIndent(),
                     "Mocks.kt" to
                         """
                         package demo
@@ -199,8 +212,21 @@ class MockingConventionsTest : ShouldSpec() {
                         val byQualified = mockk<own.Store>()
                         val byPackageString = mockkStatic("own.OwnKt")
                         """.trimIndent(),
-                    "Wild.kt" to "package other\n\nimport own.*\n\nval byWildcard = mockk<Store>()\n",
-                    "Same.kt" to "package own\n\n@MockK\nlateinit var bySamePackage: Repo\n",
+                    "Wild.kt" to
+                        """
+                        package other
+
+                        import own.*
+
+                        val byWildcard = mockk<Store>()
+                        """.trimIndent(),
+                    "Same.kt" to
+                        """
+                        package own
+
+                        @MockK
+                        lateinit var bySamePackage: Repo
+                        """.trimIndent(),
                 )
 
             withScope(sources) { scope, base ->
@@ -222,7 +248,14 @@ class MockingConventionsTest : ShouldSpec() {
         should("accept an external type that shares its simple name with an own type") {
             val sources =
                 mapOf(
-                    "Own.kt" to "package own\n\nclass Bitmap\n\nclass Uri\n",
+                    "Own.kt" to
+                        """
+                        package own
+
+                        class Bitmap
+
+                        class Uri
+                        """.trimIndent(),
                     "Mocks.kt" to
                         """
                         package demo
@@ -243,7 +276,17 @@ class MockingConventionsTest : ShouldSpec() {
             val sources =
                 mapOf(
                     "Own.kt" to
-                        "package own\n\nclass Store {\n    fun member() = Unit\n}\n\nfun topLevel() = Unit\n\nfun aliased() = Unit\n",
+                        """
+                        package own
+
+                        class Store {
+                            fun member() = Unit
+                        }
+
+                        fun topLevel() = Unit
+
+                        fun aliased() = Unit
+                        """.trimIndent(),
                     "Mocks.kt" to
                         """
                         package demo
@@ -255,8 +298,20 @@ class MockingConventionsTest : ShouldSpec() {
                         val byAlias = mockkStatic(::renamed)
                         val byReceiver = mockkStatic(own.Store::member)
                         """.trimIndent(),
-                    "Same.kt" to "package own\n\nval bySamePackage = mockkStatic(::topLevel)\n",
-                    "Wild.kt" to "package other\n\nimport own.*\n\nval byWildcard = mockkStatic(::topLevel)\n",
+                    "Same.kt" to
+                        """
+                        package own
+
+                        val bySamePackage = mockkStatic(::topLevel)
+                        """.trimIndent(),
+                    "Wild.kt" to
+                        """
+                        package other
+
+                        import own.*
+
+                        val byWildcard = mockkStatic(::topLevel)
+                        """.trimIndent(),
                 )
 
             withScope(sources) { scope, base ->
@@ -276,7 +331,14 @@ class MockingConventionsTest : ShouldSpec() {
         should("accept an external function reference that shares its name with an own function") {
             val sources =
                 mapOf(
-                    "Own.kt" to "package own\n\nfun toast() = Unit\n\nfun parse() = Unit\n",
+                    "Own.kt" to
+                        """
+                        package own
+
+                        fun toast() = Unit
+
+                        fun parse() = Unit
+                        """.trimIndent(),
                     "Mocks.kt" to
                         """
                         package demo
@@ -295,8 +357,21 @@ class MockingConventionsTest : ShouldSpec() {
         should("pass a scope that mocks no own type") {
             val sources =
                 mapOf(
-                    "Own.kt" to "package own\n\nclass Store\n",
-                    "Clean.kt" to "package demo\n\nimport own.Store\n\nval fake = Store()\n// mockk<Store>()\n",
+                    "Own.kt" to
+                        """
+                        package own
+
+                        class Store
+                        """.trimIndent(),
+                    "Clean.kt" to
+                        """
+                        package demo
+
+                        import own.Store
+
+                        val fake = Store()
+                        // mockk<Store>()
+                        """.trimIndent(),
                 )
 
             withScope(sources) { scope, _ -> shouldNotThrowAny { scope.assertNoMockedOwnTypes(projectScope = scope) } }

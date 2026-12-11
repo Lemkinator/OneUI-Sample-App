@@ -117,7 +117,13 @@ class ArchitectureTest : ShouldSpec() {
                 "init {\n        events = kotlinx.coroutines.flow.MutableSharedFlow<Int>()\n    }",
                 "init {\n        val events: Channel<Int> = TODO()\n    }",
             ).forEach { member ->
-                withClue(member) { usesEventStreams("class ProbeViewModel : ViewModel() {\n    $member\n}\n") shouldBe true }
+                val source =
+                    """
+                    |class ProbeViewModel : ViewModel() {
+                    |    $member
+                    |}
+                    """.trimMargin()
+                withClue(member) { usesEventStreams(source) shouldBe true }
             }
             BANNED_EVENT_IMPORTS.forEach { banned ->
                 withClue(banned) { usesEventStreams("import $banned\nclass ProbeViewModel : ViewModel()\n") shouldBe true }
