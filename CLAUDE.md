@@ -128,10 +128,9 @@ Four tools run as part of `./gradlew build`:
   `./gradlew detektMain detektTest`: together they analyze every source set once with type resolution. `detekt { ignoredBuildTypes }`
   drops the variants that only repeat `release`, and the `release` tasks skip the source sets `debug` already analyzes.
   The plugin adds each component's compiled classes to the task's `libraries`, so generated view binding, `BuildConfig` and Hilt
-  classes resolve. Each report's `number of kt files` line counts the analyzed files. `check` depends on, and CI runs, `detektMain` and
-  `detektTest`, not the plain `detekt` task, which has no type resolution, so rules that need it stay silent. The pre-commit hook runs
-  plain `detekt` only, so type-aware rules run in `check`/CI. The hook does not replace `./gradlew detektMain detektTest`; run it before
-  you push.
+  classes resolve. `check` depends on, and CI runs, `detektMain` and `detektTest`, not the plain `detekt` task, which has no type
+  resolution, so rules that need it stay silent. The pre-commit hook runs plain `detekt` only, so type-aware rules run in `check`/CI.
+  The hook does not replace `./gradlew detektMain detektTest`; run it before you push.
 - **Kover** - coverage; verify threshold with `./gradlew koverVerifyDebug`. CI strips zero-instruction `<line>` entries from the
   Kover XML (`.github/scripts/strip-zero-instruction-lines.py`) before the Codecov upload.
 - **Konsist** - architecture rules in `app/src/test/java/de/lemke/oneuisample/ArchitectureTest.kt`. Enforces `data/domain/ui` layering. Runs
