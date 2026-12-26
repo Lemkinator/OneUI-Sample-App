@@ -38,6 +38,10 @@
     <string name="version">Version %1$s</string>
     <string name="about_app">About OneUI Sample</string>
     <string name="open_source_licenses">Open source licenses</string>
+    <string name="source">Source</string>
+    <string name="website">Website</string>
+    <string name="sponsor">Sponsor</string>
+    <string name="view_license">View license</string>
     <string name="about_custom" translatable="false">Custom About OneUI Sample</string>
     <string name="status" translatable="false">Status</string>
     <string name="oneui_project_team" translatable="false">OneUI Project Team</string>

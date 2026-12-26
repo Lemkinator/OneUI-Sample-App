@@ -16,78 +16,78 @@
 package de.lemke.oneuisample.ui
 
 import android.os.Bundle
-import androidx.activity.compose.setContent
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.mikepenz.aboutlibraries.Libs
-import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
-import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryBadges
-import com.mikepenz.aboutlibraries.util.withContext
+import com.mikepenz.aboutlibraries.entity.Library
+import com.mikepenz.aboutlibraries.util.withJson
 import de.lemke.oneuisample.R
-import dev.oneuiproject.oneui.R as iconsR
-import dev.oneuiproject.oneui.design.R as designR
+import de.lemke.oneuisample.databinding.ActivityLibsBinding
+import de.lemke.oneuisample.databinding.ItemLibraryBinding
+import de.lemke.oneuisample.ui.fragments.LibraryDetailFragment
+import de.lemke.oneuisample.ui.util.author
+import de.lemke.oneuisample.ui.util.licenceSummary
+import dev.oneuiproject.oneui.recyclerview.ktx.enableCoreSeslFeatures
+import dev.oneuiproject.oneui.utils.ItemDecorRule.ALL
+import dev.oneuiproject.oneui.utils.ItemDecorRule.NONE
+import dev.oneuiproject.oneui.utils.SemItemDecoration
 
 class LibsActivity : AppCompatActivity() {
-    @OptIn(ExperimentalMaterial3Api::class)
+    internal val libraries: List<Library> by lazy {
+        Libs
+            .Builder()
+            .withJson(this, R.raw.aboutlibraries)
+            .build()
+            .libraries
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            MaterialTheme(
-                if (isSystemInDarkTheme()) {
-                    darkColorScheme(
-                        primary = Color(colorResource(id = R.color.primary_color_themed).value),
-                        secondary = Color(colorResource(id = R.color.secondary_text_icon_color_themed).value),
-                        background = Color(colorResource(id = designR.color.oui_des_round_and_bgcolor).value),
-                    )
-                } else {
-                    lightColorScheme(
-                        primary = Color(colorResource(id = R.color.primary_color_themed).value),
-                        secondary = Color(colorResource(id = R.color.secondary_text_icon_color_themed).value),
-                        background = Color(colorResource(id = designR.color.oui_des_round_and_bgcolor).value),
-                    )
-                },
-            ) {
-                Scaffold(
-                    topBar = {
-                        TopAppBar(
-                            title = { Text(stringResource(R.string.open_source_licenses)) },
-                            colors = topAppBarColors(containerColor = Color(colorResource(designR.color.oui_des_round_and_bgcolor).value)),
-                            navigationIcon = {
-                                IconButton(onClick = { onBackPressedDispatcher.onBackPressed() }) {
-                                    Icon(imageVector = ImageVector.vectorResource(iconsR.drawable.ic_oui_back), contentDescription = null)
-                                }
-                            },
-                        )
-                    },
-                ) { padding ->
-                    Column(modifier = Modifier.padding(padding)) {
-                        LibrariesContainer(
-                            Libs.Builder().withContext(this@LibsActivity).build(),
-                            modifier = Modifier.fillMaxSize(),
-                            badges = LibraryBadges(description = true, funding = true),
-                        )
-                    }
-                }
-            }
+        val binding = ActivityLibsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.libraries.apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter =
+                LibraryAdapter(this@LibsActivity.libraries) { LibraryDetailFragment.showOnce(supportFragmentManager, it.uniqueId) }
+            addItemDecoration(SemItemDecoration(context, ALL, NONE))
+            enableCoreSeslFeatures()
         }
     }
+}
+
+private class LibraryAdapter(
+    private val libraries: List<Library>,
+    private val onLibrary: (Library) -> Unit,
+) : RecyclerView.Adapter<LibraryAdapter.Row>() {
+    override fun getItemCount(): Int = libraries.size
+
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int,
+    ): Row = Row(ItemLibraryBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+    override fun onBindViewHolder(
+        holder: Row,
+        position: Int,
+    ) {
+        val library = libraries[position]
+        holder.binding.apply {
+            libraryName.text = library.name
+            libraryAuthor.text = library.author
+            libraryAuthor.isVisible = library.author.isNotBlank()
+            libraryDescription.text = library.description
+            libraryDescription.isVisible = libraryDescription.text.isNotBlank()
+            librarySummary.text = library.licenceSummary
+            librarySummary.isVisible = library.licenceSummary.isNotBlank()
+            root.setOnClickListener { onLibrary(library) }
+        }
+    }
+
+    class Row(
+        val binding: ItemLibraryBinding,
+    ) : RecyclerView.ViewHolder(binding.root)
 }

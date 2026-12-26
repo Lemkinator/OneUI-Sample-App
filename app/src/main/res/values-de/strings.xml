@@ -24,6 +24,10 @@
     <string name="version">Version %1$s</string>
     <string name="about_app">Über OneUI Sample</string>
     <string name="open_source_licenses">Open-Source-Lizenzen</string>
+    <string name="source">Quellcode</string>
+    <string name="website">Webseite</string>
+    <string name="sponsor">Unterstützen</string>
+    <string name="view_license">Lizenz anzeigen</string>
 
     <!--Settings-->
     <string name="design">Design</string>

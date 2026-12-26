@@ -181,6 +181,3 @@ use the inline form), plus one source-level suppress:
 Settings and the header About button launch via `popOverOrStartActivity` (`ui/util/PopOverOrStartActivityUtils.kt`; pop-over on a One UI
 tablet layout, plain launch otherwise); every other activity launch, including CustomAbout from Settings, uses
 `startActivity(Intent(...))`. `NavigationView.onNavigationSingleClick` debounces rapid taps.
-
-**Compose is minimal** - only the `AboutLibraries` screen uses Compose + Material3; all other UI is View-based with OneUI components (
-`ic_oui_*` drawables, OneUI `DrawerLayout`, etc.).
