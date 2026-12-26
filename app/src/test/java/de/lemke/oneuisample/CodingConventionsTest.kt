@@ -142,6 +142,9 @@ class CodingConventionsTest : ShouldSpec() {
                         firstNonPrivateClassTypeIndex > lastNonClassTypeIndex
                 }
         }
+        should("keep storage calls in the known files") {
+            codeScope.assertStorageCalls(mapOf("PersistenceModule.kt" to setOf("getDefaultSharedPreferences")))
+        }
         should("tests mock no type this project declares") {
             Konsist.scopeFromTest().assertNoMockedOwnTypes()
         }
