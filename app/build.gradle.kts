@@ -29,7 +29,6 @@ plugins {
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.aboutlibraries)
-    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.detekt)
     alias(libs.plugins.spotless)
     alias(libs.plugins.dependency.analysis)
@@ -172,11 +171,7 @@ androidComponents {
 dependencies {
     implementation(libs.bundles.oneui)
     implementation(libs.lottie)
-    implementation(libs.aboutlibraries.compose.core)
-    implementation(libs.aboutlibraries.compose.m3)
     implementation(libs.aboutlibraries.core)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.material3)
     implementation(libs.core.splashscreen)
     implementation(libs.coroutines.core)
     runtimeOnly(libs.coroutines.android)
@@ -207,7 +202,6 @@ dependencies {
     kspAndroidTest(libs.hilt.compiler)
 
     testFixturesImplementation(libs.androidx.test.core)
-    testFixturesImplementation(libs.androidx.material3)
     testFixturesImplementation(libs.coroutines.test)
     // PreferenceXmlParity.kt hosts a real PreferenceFragmentCompat (via oneui.design's androidx.preference
     // fork) through Robolectric.buildActivity - `implementation` deps of :app's main source set don't leak
@@ -316,7 +310,6 @@ kover {
                     "hilt_aggregated_deps.*",
                     "*_Impl",
                     "*_Impl\$*",
-                    "*ComposableSingletons\$*",
                 )
                 annotatedBy("de.lemke.oneuisample.NoCoverage")
             }

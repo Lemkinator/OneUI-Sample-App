@@ -25,5 +25,4 @@
 
     <color name="primary_text_icon_color">@color/oui_des_primary_text_color</color>
     <color name="primary_text_icon_color_themed">@color/oui_des_appinfolayout_app_label_text_color</color>
-    <color name="secondary_text_icon_color_themed">@color/oui_des_appinfolayout_sub_text_color</color>
 </resources>
