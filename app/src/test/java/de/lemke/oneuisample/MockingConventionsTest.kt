@@ -15,17 +15,11 @@
  */
 package de.lemke.oneuisample
 
-import com.lemonappdev.konsist.api.Konsist
-import com.lemonappdev.konsist.api.container.KoScope
 import io.kotest.assertions.throwables.shouldNotThrowAny
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
-import kotlin.io.path.Path
-import kotlin.io.path.createTempDirectory
-import kotlin.io.path.name
-import kotlin.io.path.writeText
 
 class MockingConventionsTest : ShouldSpec() {
     init {
@@ -229,7 +223,7 @@ class MockingConventionsTest : ShouldSpec() {
                         """.trimIndent(),
                 )
 
-            withScope(sources) { scope, base ->
+            withSourceScope(sources) { scope, base ->
                 val error = shouldThrow<AssertionError> { scope.assertNoMockedOwnTypes(projectScope = scope) }
 
                 error.message shouldBe
@@ -270,7 +264,7 @@ class MockingConventionsTest : ShouldSpec() {
                         """.trimIndent(),
                 )
 
-            withScope(sources) { scope, _ -> shouldNotThrowAny { scope.assertNoMockedOwnTypes(projectScope = scope) } }
+            withSourceScope(sources) { scope, _ -> shouldNotThrowAny { scope.assertNoMockedOwnTypes(projectScope = scope) } }
         }
         should("list an own top-level function and an own receiver type that mockkStatic references") {
             val sources =
@@ -314,7 +308,7 @@ class MockingConventionsTest : ShouldSpec() {
                         """.trimIndent(),
                 )
 
-            withScope(sources) { scope, base ->
+            withSourceScope(sources) { scope, base ->
                 val error = shouldThrow<AssertionError> { scope.assertNoMockedOwnTypes(projectScope = scope) }
 
                 error.message shouldBe
@@ -352,7 +346,7 @@ class MockingConventionsTest : ShouldSpec() {
                         """.trimIndent(),
                 )
 
-            withScope(sources) { scope, _ -> shouldNotThrowAny { scope.assertNoMockedOwnTypes(projectScope = scope) } }
+            withSourceScope(sources) { scope, _ -> shouldNotThrowAny { scope.assertNoMockedOwnTypes(projectScope = scope) } }
         }
         should("pass a scope that mocks no own type") {
             val sources =
@@ -374,20 +368,7 @@ class MockingConventionsTest : ShouldSpec() {
                         """.trimIndent(),
                 )
 
-            withScope(sources) { scope, _ -> shouldNotThrowAny { scope.assertNoMockedOwnTypes(projectScope = scope) } }
+            withSourceScope(sources) { scope, _ -> shouldNotThrowAny { scope.assertNoMockedOwnTypes(projectScope = scope) } }
         }
-    }
-}
-
-private fun withScope(
-    sources: Map<String, String>,
-    block: (scope: KoScope, base: String) -> Unit,
-) {
-    val dir = createTempDirectory(Path("build", "tmp").toAbsolutePath(), "mocking")
-    try {
-        sources.forEach { (name, text) -> dir.resolve(name).writeText(text) }
-        block(Konsist.scopeFromExternalDirectories(listOf(dir.toString())), "/app/build/tmp/${dir.name}")
-    } finally {
-        dir.toFile().deleteRecursively()
     }
 }
