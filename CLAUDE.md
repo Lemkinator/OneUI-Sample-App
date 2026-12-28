@@ -46,12 +46,13 @@ store history.
 
 ## Private Dependencies (Required for Build)
 
-`oneui-design` is hosted on a private GitHub Maven repo. Provide `ghUsername` + `ghAccessToken` (`read:packages` scope) via **one** of
-these (checked in order):
+`oneui-design` is hosted on a private GitHub Maven repo. The access token needs the `read:packages` scope. Create it at
+https://github.com/settings/tokens/new.
 
-1. `github.properties` in project root: `ghUsername=...` / `ghAccessToken=...`
-2. `~/.gradle/gradle.properties`: `ghUsername=...` / `ghAccessToken=...`
-3. Env vars: `GH_USERNAME` / `GH_ACCESS_TOKEN`
+Provide `ghUsername` + `ghAccessToken` via **one** of these (checked in order):
+
+1. `~/.gradle/gradle.properties`: `ghUsername=...` / `ghAccessToken=...`
+2. Env vars: `GH_USERNAME` / `GH_ACCESS_TOKEN`
 
 Release signing properties (`releaseStoreFile`, `releaseStorePassword`, `releaseKeyAlias`, `releaseKeyPassword`) use the same lookup order.
 

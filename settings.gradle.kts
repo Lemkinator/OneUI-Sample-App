@@ -38,6 +38,34 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("""com\.android.*""")
+                includeGroupByRegex("""com\.google.*""")
+                includeGroupByRegex("""androidx.*""")
+            }
+        }
+        mavenCentral()
+        exclusiveContent {
+            forRepository {
+                maven("https://maven.pkg.github.com/tribalfs/oneui-design") {
+                    credentials {
+                        username = providers.gradleProperty("ghUsername").orElse(providers.environmentVariable("GH_USERNAME")).get()
+                        password = providers.gradleProperty("ghAccessToken").orElse(providers.environmentVariable("GH_ACCESS_TOKEN")).get()
+                    }
+                }
+            }
+            filter {
+                includeGroup("io.github.tribalfs")
+                includeGroupByRegex("""sesl\..*""")
+            }
+        }
+    }
+}
+
 rootProject.name = "OneUI-Sample-App"
 include(":app")
 include(":benchmarks")
