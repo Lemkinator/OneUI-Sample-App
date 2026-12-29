@@ -17,7 +17,7 @@ for the `androidx.reflect.DeviceInfo` static in `PopOverOrStartActivityUtilsTest
 CI runs the instrumented tests via Gradle Managed Device (locally: see "After any change"):
 
 ```powershell
-./gradlew pixel9Api35DebugAndroidTest   # downloads ~1 GB image on first run, cached after
+./gradlew pixel9Api35DebugAndroidTest
 ```
 
 The GMD device (`pixel9Api35`: Pixel 9 / API 35 / aosp / x86_64) is declared once in root
@@ -164,7 +164,8 @@ targeted message if `core.autocrlf=true` is detected.
 ./gradlew spotlessCheck detektMain detektTest buildHealth lintDebug testDebugUnitTest koverVerifyDebug verifyRoborazziDebug assembleRelease "-Pandroidx.baselineprofile.skipgeneration" -x :benchmarks:pixel9Api35Setup
 ```
 
-If instrumented code changes, also run `./gradlew connectedDebugAndroidTest` on a connected test phone. The managed-device tests
+If instrumented code changes, also run `./gradlew connectedDebugAndroidTest` with `ANDROID_SERIAL` set to a test phone. Without it,
+Gradle runs on every connected device and uninstalls the app afterwards, data included. The managed-device tests
 (`pixel9Api35DebugAndroidTest`) run in CI only.
 
 If `spotlessCheck` fails, fix with `./gradlew spotlessApply` then re-run. Screenshot test failures (`verifyRoborazziDebug`) mean the code
