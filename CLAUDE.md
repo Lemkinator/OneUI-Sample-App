@@ -161,8 +161,11 @@ targeted message if `core.autocrlf=true` is detected.
 **After any change** run the full local CI suite before declaring work done:
 
 ```powershell
-./gradlew spotlessCheck detektMain detektTest buildHealth lintDebug testDebugUnitTest koverVerifyDebug verifyRoborazziDebug pixel9Api35DebugAndroidTest assembleRelease
+./gradlew spotlessCheck detektMain detektTest buildHealth lintDebug testDebugUnitTest koverVerifyDebug verifyRoborazziDebug assembleRelease
 ```
+
+If instrumented code changes, also run `./gradlew connectedDebugAndroidTest` on a connected test phone. The managed device
+(`pixel9Api35DebugAndroidTest`) runs in CI only.
 
 If `spotlessCheck` fails, fix with `./gradlew spotlessApply` then re-run. Screenshot test failures (`verifyRoborazziDebug`) mean the code
 change broke a visual. Do not analyze screenshots, ask the user to verify the changes.
