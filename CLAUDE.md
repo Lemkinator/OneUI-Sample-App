@@ -42,7 +42,7 @@ short timeout; it takes ~9-10 minutes:
 Run macrobenchmarks manually on a **connected physical device**, never the GMD (the library flags an
 emulator as an `EMULATOR` error condition) — never in CI, only after touching the startup path or a
 benchmarked journey. Read the delta between compilation modes rather than absolute ms; don't gate or
-store history.
+store history. Set `ANDROID_SERIAL` to a test phone: the run uses the application ID of the installed release app.
 
 ## Private Dependencies (Required for Build)
 
@@ -165,7 +165,7 @@ targeted message if `core.autocrlf=true` is detected.
 ```
 
 If instrumented code changes, also run `./gradlew connectedDebugAndroidTest` with `ANDROID_SERIAL` set to a test phone. Without it,
-Gradle runs on every connected device and uninstalls the app afterwards, data included. The managed-device tests
+Gradle runs on every connected device. It uninstalls the debug app afterwards, data included. The managed-device tests
 (`pixel9Api35DebugAndroidTest`) run in CI only.
 
 If `spotlessCheck` fails, fix with `./gradlew spotlessApply` then re-run. Screenshot test failures (`verifyRoborazziDebug`) mean the code
