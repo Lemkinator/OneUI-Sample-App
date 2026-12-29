@@ -18,10 +18,15 @@ package de.lemke.oneuisample.ui
 import android.app.Application
 import android.content.Intent
 import android.os.Looper
+import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.Menu
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.Window
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
@@ -189,6 +194,62 @@ class TabIconsFragmentTest {
     private fun TabIconsFragment.startActionMode() {
         shadowOf(Looper.getMainLooper()).idle()
         onView(withText(adapter().getItemByPosition(0).name)).perform(longClick())
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun TabIconsFragment.selectedPositions(): List<Int> {
+        shadowOf(Looper.getMainLooper()).idle()
+        return (0 until adapter().itemCount).filter { adapter().isSelected(adapter().getItemId(it)) }
+    }
+
+    private fun TabIconsFragment.longClickWithoutFinger(position: Int) {
+        itemView(position).performAccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, null) shouldBe true
+    }
+
+    private fun TabIconsFragment.holdEnter(position: Int) {
+        val row = itemView(position)
+        row.isFocusableInTouchMode = true
+        row.requestFocus() shouldBe true
+        row.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+        idleForLongPress()
+        row.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
+    }
+
+    private fun idleForLongPress() {
+        val timeout = ViewConfiguration.getTapTimeout() + ViewConfiguration.getLongPressTimeout()
+        shadowOf(Looper.getMainLooper()).idleFor(timeout.toLong(), TimeUnit.MILLISECONDS)
+    }
+
+    private fun TabIconsFragment.touch(
+        action: Int,
+        position: Int,
+        downTime: Long,
+    ) {
+        val row = itemView(position)
+        val x = row.left + row.width / 2f
+        val y = row.top + row.height / 2f
+        val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
+        iconList().dispatchTouchEvent(event)
+        event.recycle()
+    }
+
+    private fun TabIconsFragment.tap(position: Int) {
+        val downTime = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, position, downTime)
+        touch(MotionEvent.ACTION_UP, position, downTime)
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun TabIconsFragment.dragWithFinger(
+        from: Int,
+        to: Int,
+        holdFirst: Boolean,
+    ) {
+        val downTime = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, from, downTime)
+        if (holdFirst) idleForLongPress()
+        touch(MotionEvent.ACTION_MOVE, to, downTime)
+        touch(MotionEvent.ACTION_UP, to, downTime)
         shadowOf(Looper.getMainLooper()).idle()
     }
 
@@ -371,6 +432,50 @@ class TabIconsFragmentTest {
             startActionMode()
             startActionMode()
             drawer().isActionMode shouldBe true
+        }
+    }
+
+    @Test
+    fun item_longClickWithoutFingerOnAnUntouchedList_selectsThatRow() {
+        withFragment {
+            longClickWithoutFinger(1)
+            drawer().isActionMode shouldBe true
+            selectedPositions() shouldBe listOf(1)
+        }
+    }
+
+    @Test
+    fun item_longClickWithoutFingerAfterATapOnAnotherRow_selectsOnlyTheClickedRow() {
+        withFragment {
+            tap(2)
+            longClickWithoutFinger(0)
+            selectedPositions() shouldBe listOf(0)
+        }
+    }
+
+    @Test
+    fun item_heldEnter_selectsTheFocusedRow() {
+        withFragment {
+            holdEnter(1)
+            selectedPositions() shouldBe listOf(1)
+        }
+    }
+
+    @Test
+    fun item_longPressAndDragWithAFinger_selectsTheDraggedRows() {
+        withFragment {
+            dragWithFinger(from = 0, to = 1, holdFirst = true)
+            selectedPositions() shouldBe listOf(0, 1)
+        }
+    }
+
+    @Test
+    fun item_swipeAfterALongClickWithoutFinger_doesNotSelectRows() {
+        withFragment {
+            tap(2)
+            longClickWithoutFinger(0)
+            dragWithFinger(from = 2, to = 1, holdFirst = false)
+            selectedPositions() shouldBe listOf(0)
         }
     }
 

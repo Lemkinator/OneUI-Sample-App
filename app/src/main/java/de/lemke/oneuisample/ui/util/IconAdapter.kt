@@ -63,7 +63,7 @@ class IconAdapter(
 
     var onClickItem: (Int, Icon, ViewHolder) -> Unit = { _, _, _ -> }
 
-    var onLongClickItem: () -> Unit = {}
+    var onLongClickItem: (Int, Icon, ViewHolder) -> Unit = { _, _, _ -> }
 
     var highlight = ""
         set(value) {
@@ -129,8 +129,9 @@ class IconAdapter(
     }
 
     private fun ViewHolder.handleItemLongClick(): Boolean {
-        if (bindingAdapterPosition != RecyclerView.NO_POSITION) {
-            onLongClickItem()
+        val position = bindingAdapterPosition
+        if (position != RecyclerView.NO_POSITION) {
+            onLongClickItem(position, currentList[position], this)
         }
         return true
     }

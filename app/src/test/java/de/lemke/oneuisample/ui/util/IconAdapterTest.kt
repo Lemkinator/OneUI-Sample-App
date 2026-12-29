@@ -42,7 +42,7 @@ class IconAdapterTest {
         val adapter =
             IconAdapter(themedContext, onAllSelectorStateChanged = {}, onBlockActionMode = {}).apply {
                 onClickItem = { _, _, _ -> clicks[0]++ }
-                onLongClickItem = { longClicks[0]++ }
+                onLongClickItem = { _, _, _ -> longClicks[0]++ }
             }
         return Triple(adapter, clicks, longClicks)
     }

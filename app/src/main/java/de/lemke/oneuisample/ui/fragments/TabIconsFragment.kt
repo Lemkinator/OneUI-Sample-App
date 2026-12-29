@@ -204,7 +204,7 @@ class TabIconsFragment : AbsBaseFragment(R.layout.fragment_tab_icons), ViewYTran
 
     private fun IconAdapter.setupOnClickListeners() {
         onClickItem = { position, icon, _ -> onIconItemClicked(position, icon) }
-        onLongClickItem = { onIconItemLongClicked() }
+        onLongClickItem = { position, icon, holder -> onIconItemLongClicked(position, icon, holder.itemView) }
     }
 
     private fun onIconItemClicked(
@@ -218,9 +218,16 @@ class TabIconsFragment : AbsBaseFragment(R.layout.fragment_tab_icons), ViewYTran
         }
     }
 
-    private fun onIconItemLongClicked() {
+    private fun onIconItemLongClicked(
+        position: Int,
+        icon: Icon,
+        row: View,
+    ) {
+        // A held Enter key presses the row too, so only an unfocused pressed row has a finger on it.
+        val isTouched = row.isPressed && !row.isFocused
         if (!iconAdapter.isActionMode) actionModeHandler.launchActionMode()
-        binding.iconList.seslStartLongPressMultiSelection()
+        // seslStartLongPressMultiSelection() selects at the last touch position and only a finger's ACTION_UP ends it.
+        if (isTouched) binding.iconList.seslStartLongPressMultiSelection() else iconAdapter.toggleItem(icon.id, position)
     }
 
     private fun applyUserSettings(settings: UserSettingsSnapshot) {
