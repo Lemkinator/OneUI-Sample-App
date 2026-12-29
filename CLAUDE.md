@@ -14,7 +14,7 @@ Test suite: unit tests (Kotest), Robolectric integration tests, Roborazzi screen
 `./gradlew testDebugUnitTest`. Tests use real objects, fakes and Robolectric fakes (`RoboMenuItem`, `RoboMenu`). MockK stays only
 for the `androidx.reflect.DeviceInfo` static in `PopOverOrStartActivityUtilsTest` and `MainActivityTest` (the One UI check, which the tests flip per case).
 
-Instrumented tests run via Gradle Managed Device (no physical device needed):
+CI runs the instrumented tests via Gradle Managed Device (locally: see "After any change"):
 
 ```powershell
 ./gradlew pixel9Api35DebugAndroidTest   # downloads ~1 GB image on first run, cached after
@@ -161,11 +161,11 @@ targeted message if `core.autocrlf=true` is detected.
 **After any change** run the full local CI suite before declaring work done:
 
 ```powershell
-./gradlew spotlessCheck detektMain detektTest buildHealth lintDebug testDebugUnitTest koverVerifyDebug verifyRoborazziDebug assembleRelease
+./gradlew spotlessCheck detektMain detektTest buildHealth lintDebug testDebugUnitTest koverVerifyDebug verifyRoborazziDebug assembleRelease "-Pandroidx.baselineprofile.skipgeneration" -x :benchmarks:pixel9Api35Setup
 ```
 
-If instrumented code changes, also run `./gradlew connectedDebugAndroidTest` on a connected test phone. The managed device
-(`pixel9Api35DebugAndroidTest`) runs in CI only.
+If instrumented code changes, also run `./gradlew connectedDebugAndroidTest` on a connected test phone. The managed-device tests
+(`pixel9Api35DebugAndroidTest`) run in CI only.
 
 If `spotlessCheck` fails, fix with `./gradlew spotlessApply` then re-run. Screenshot test failures (`verifyRoborazziDebug`) mean the code
 change broke a visual. Do not analyze screenshots, ask the user to verify the changes.
