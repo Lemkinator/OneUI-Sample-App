@@ -22,6 +22,7 @@ import android.view.ContextThemeWrapper
 import android.view.View
 import androidx.reflect.DeviceInfo
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.oneuisample.ui.AboutActivity
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -33,7 +34,6 @@ import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowActivity.IntentForResult
@@ -41,7 +41,7 @@ import org.robolectric.shadows.ShadowActivity.IntentForResult
 private const val TABLET = "sw600dp-w600dp-h1024dp"
 private const val LARGE_PHONE = "sw599dp-w599dp-h1024dp"
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = TABLET)
 class PopOverOrStartActivityUtilsTest {
     @After
