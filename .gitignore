@@ -36,5 +36,6 @@ github.properties
 
 *.jks
 *.keystore
+!/app/debug.keystore
 *.p12
 google-services.json
