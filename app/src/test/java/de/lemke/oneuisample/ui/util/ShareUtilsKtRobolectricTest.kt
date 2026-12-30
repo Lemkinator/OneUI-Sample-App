@@ -16,18 +16,18 @@
 package de.lemke.oneuisample.ui.util
 
 import android.app.Activity
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class ShareUtilsKtRobolectricTest {
     private fun activity(): Activity = Robolectric.buildActivity(Activity::class.java).setup().get()

@@ -21,6 +21,7 @@ import androidx.picker.model.AppInfoDataImpl
 import androidx.picker.model.appdata.GroupAppData
 import androidx.picker.model.viewdata.AppInfoViewData
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.oneuisample.App
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotBeEmpty
@@ -28,10 +29,9 @@ import io.kotest.matchers.shouldBe
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(application = App::class, sdk = [36])
 class AppPickerStrategyTest {
     private lateinit var strategy: AppPickerStrategy

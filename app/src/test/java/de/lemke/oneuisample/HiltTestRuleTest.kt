@@ -15,6 +15,7 @@
  */
 package de.lemke.oneuisample
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -24,12 +25,11 @@ import org.junit.Test
 import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import org.junit.runners.model.Statement
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** The outer rule runs its check after [HiltTestRule] and the test body finished. */
 @HiltAndroidTest
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(application = HiltTestApplication::class, sdk = [36])
 class HiltTestRuleTest {
     private val closed = mutableListOf<String>()

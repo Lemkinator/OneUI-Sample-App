@@ -17,6 +17,7 @@ package de.lemke.oneuisample.domain
 
 import android.app.Application
 import android.util.Log
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.oneuisample.data.UserSettings
 import de.lemke.oneuisample.data.fakeUserSettings
 import io.kotest.matchers.collections.shouldContainExactly
@@ -29,12 +30,11 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(application = Application::class, sdk = [36])
 class CheckAppStartUseCaseTest {
     private lateinit var settingsScope: CoroutineScope

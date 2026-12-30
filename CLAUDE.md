@@ -77,14 +77,15 @@ ViewBinding uses the `autoCleared` delegate (`ui/util/AutoClearedUtils.kt`) to p
 
 ## Robolectric + JUnit 5
 
-See the shared Robolectric/JUnit 5 policy in `A:\repo\android\CLAUDE.md`.
+See the shared Robolectric/JUnit 5 policy in `~/.claude/android-rules/test-setup.md`.
 
 **Hung unit tests in CI**: the `local-tests` step "Run local tests" has a 12-minute step timeout. Robolectric
 downloads the Android framework jars it needs into `~/.m2` on the first run on a machine, and on every CI run because CI has no
 `~/.m2` cache. If a download stalls, the step fails at 12 minutes and a rerun retries it. The failure uploads still run; a job-level cancel skips them.
 
-**Kover + inline functions**: JUnit 4 + `RobolectricTestRunner` enables JaCoCo SMAP attribution — inlined call-site coverage is mapped back
-to the original `inline fun` definition. Simple delegating `inline fun` therefore don't need `@NoCoverage` here (tests calling them cover
+**Kover + inline functions**: JUnit 4 + Robolectric (`@RunWith(AndroidJUnit4::class)`) enables JaCoCo SMAP attribution —
+inlined call-site coverage is mapped back to the original `inline fun` definition. Simple delegating `inline fun`
+therefore don't need `@NoCoverage` here (tests calling them cover
 the definition via SMAP). The exception is `crossinline` default-value lambdas: the default compiles to a definition-site private static
 method that is never invoked, so it always needs `@NoCoverage` regardless of test runner. That is why the `@NoCoverage` footprint here is
 smaller than in a JUnit 5 + `RobolectricExtension` setup, where SMAP attribution doesn't fire.
