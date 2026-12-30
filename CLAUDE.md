@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```powershell
 ./gradlew assembleDebug      # build debug APK
-./gradlew assembleRelease    # build release APK (falls back to debug signing if no signing props)
+./gradlew assembleRelease    # build release APK (signed with `app/debug.keystore`)
 ./gradlew build              # full build (used in CI)
 ```
 
@@ -54,7 +54,8 @@ Provide `ghUsername` + `ghAccessToken` via **one** of these (checked in order):
 1. `~/.gradle/gradle.properties`: `ghUsername=...` / `ghAccessToken=...`
 2. Env vars: `GH_USERNAME` / `GH_ACCESS_TOKEN`
 
-Release signing properties (`releaseStoreFile`, `releaseStorePassword`, `releaseKeyAlias`, `releaseKeyPassword`) use the same lookup order.
+Every build type signs with `app/debug.keystore`, a public debug key committed on purpose (passwords `android`), so that
+builds from any machine update each other.
 
 ## Architecture
 
@@ -77,7 +78,8 @@ ViewBinding uses the `autoCleared` delegate (`ui/util/AutoClearedUtils.kt`) to p
 
 ## Robolectric + JUnit 5
 
-See the shared Robolectric/JUnit 5 policy in `~/.claude/android-rules/test-setup.md`.
+Unit tests are Kotest specs on the JUnit Platform, except the plain JUnit 4 `SettingsKeysTest`; Robolectric tests are
+JUnit 4 classes with `@RunWith(AndroidJUnit4::class)`. `junit-vintage-engine` runs the JUnit 4 classes next to the specs.
 
 **Hung unit tests in CI**: the `local-tests` step "Run local tests" has a 12-minute step timeout. Robolectric
 downloads the Android framework jars it needs into `~/.m2` on the first run on a machine, and on every CI run because CI has no

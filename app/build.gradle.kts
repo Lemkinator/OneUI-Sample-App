@@ -38,10 +38,6 @@ plugins {
     alias(libs.plugins.roborazzi)
 }
 
-fun String.toEnvVarStyle(): String = replace(Regex("([a-z])([A-Z])"), "$1_$2").uppercase()
-
-fun getProperty(key: String): String? = rootProject.findProperty(key)?.toString() ?: System.getenv(key.toEnvVarStyle())
-
 android {
     namespace = "de.lemke.oneuisample"
     compileSdk {
@@ -72,22 +68,10 @@ android {
     @Suppress("UnstableApiUsage")
     androidResources.localeFilters += listOf("en", "de")
     signingConfigs {
-        create("release") {
-            getProperty("releaseStoreFile").apply {
-                if (isNullOrEmpty()) {
-                    logger.warn("Release signing configuration not found. Using debug signing config.")
-                } else {
-                    logger.lifecycle("Using release signing configuration from: $this")
-                    storeFile = rootProject.file(this)
-                    storePassword = getProperty("releaseStorePassword")
-                    keyAlias = getProperty("releaseKeyAlias")
-                    keyPassword = getProperty("releaseKeyPassword")
-                }
-            }
-        }
+        getByName("debug") { storeFile = file("debug.keystore") }
     }
     buildTypes {
-        all { signingConfig = signingConfigs.getByName(if (getProperty("releaseStoreFile").isNullOrEmpty()) "debug" else "release") }
+        all { signingConfig = signingConfigs.getByName("debug") }
         release {
             isDebuggable = false
             isMinifyEnabled = true
