@@ -78,8 +78,8 @@ ViewBinding uses the `autoCleared` delegate (`ui/util/AutoClearedUtils.kt`) to p
 
 ## Robolectric + JUnit 5
 
-Unit tests are Kotest specs on the JUnit Platform; Robolectric tests are JUnit 4 classes with
-`@RunWith(AndroidJUnit4::class)`, which `junit-vintage-engine` runs next to them.
+Unit tests are Kotest specs on the JUnit Platform, except the plain JUnit 4 `SettingsKeysTest`; Robolectric tests are
+JUnit 4 classes with `@RunWith(AndroidJUnit4::class)`. `junit-vintage-engine` runs the JUnit 4 classes next to the specs.
 
 **Hung unit tests in CI**: the `local-tests` step "Run local tests" has a 12-minute step timeout. Robolectric
 downloads the Android framework jars it needs into `~/.m2` on the first run on a machine, and on every CI run because CI has no
