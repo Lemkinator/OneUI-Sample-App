@@ -23,6 +23,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldBeUnique
 import io.kotest.matchers.collections.shouldNotBeEmpty
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldStartWith
 import java.io.File
@@ -71,6 +72,14 @@ class PaletteMetadataTest {
         release.entries.map { it.uid }.forEach { it shouldStartWith "oneuisample-" }
         release.entries.map { it.uid }.shouldBeUnique()
         release.entries.map { it.colorName to it.valueRef } shouldBe debug.entries.map { it.colorName to it.valueRef }
+    }
+
+    // The palette color 1-7-1 is translucent, so page content showed through the open drawer.
+    @Test
+    fun paletteFilesKeepTheOpaqueDrawerColor() {
+        listOf("main", "debug").forEach { sourceSet ->
+            sourcePalette(sourceSet).entries.map { it.colorName } shouldNotContain "oui_des_drawer_background_tablet_color"
+        }
     }
 
     private fun builtPalette() = context.resources.getXml(R.xml.meta_sample_app).use { it.readPaletteMetadata() }
