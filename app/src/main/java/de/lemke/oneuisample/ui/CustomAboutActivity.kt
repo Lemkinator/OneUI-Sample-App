@@ -45,7 +45,6 @@ import de.lemke.oneuisample.ui.util.requireSupportActionBar
 import dev.oneuiproject.oneui.ktx.invokeOnBack
 import dev.oneuiproject.oneui.ktx.semSetToolTipText
 import dev.oneuiproject.oneui.ktx.setEnableRecursive
-import dev.oneuiproject.oneui.utils.DeviceLayoutUtil.isPortrait
 import dev.oneuiproject.oneui.widget.AdaptiveCoordinatorLayout.Companion.DEFAULT_SIDE_INSET_STRATEGY
 import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,7 +76,7 @@ class CustomAboutActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         refreshAppBar(newConfig)
-        updateCallbackState()
+        updateCallbackState(false)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -136,7 +135,6 @@ class CustomAboutActivity : AppCompatActivity() {
                 isExpanding = false
             },
         )
-        updateCallbackState()
     }
 
     private fun applyBackProgress(progress: Float) {
@@ -242,12 +240,9 @@ class CustomAboutActivity : AppCompatActivity() {
         }
     }
 
-    private fun isCallbackEnabled(): Boolean =
-        binding.aboutAppBar.seslIsCollapsed() && isPortrait(resources.configuration) && !isInMultiWindowMode
-
-    private fun updateCallbackState(enable: Boolean? = null) {
+    private fun updateCallbackState(enable: Boolean) {
         if (isBackProgressing) return
-        callbackIsActive.value = enable ?: isCallbackEnabled()
+        callbackIsActive.value = enable
     }
 
     companion object {

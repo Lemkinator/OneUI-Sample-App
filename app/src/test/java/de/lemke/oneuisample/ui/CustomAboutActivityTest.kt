@@ -80,8 +80,8 @@ class CustomAboutActivityTest {
         }
     }
 
-    private fun ActivityController<CustomAboutActivity>.changeConfiguration() {
-        configurationChange(Configuration(get().resources.configuration).apply { screenWidthDp += 1 })
+    private fun ActivityController<CustomAboutActivity>.changeConfiguration(change: Configuration.() -> Unit = { screenWidthDp += 1 }) {
+        configurationChange(Configuration(get().resources.configuration).apply(change))
         shadowOf(Looper.getMainLooper()).idle()
     }
 
@@ -191,6 +191,7 @@ class CustomAboutActivityTest {
         withController { controller ->
             val activity = controller.get()
             activity.collapseAppBar()
+            activity.backCallbackActive shouldBe true
             controller.changeConfiguration()
             activity.appBar().seslIsCollapsed() shouldBe false
             activity.backCallbackActive shouldBe false
@@ -209,12 +210,13 @@ class CustomAboutActivityTest {
     }
 
     @Test
-    @Config(qualifiers = "land")
-    fun configurationChanged_landscapeWithCollapsedBar_keepsBackCallbackInactive() {
+    fun configurationChanged_toLandscapeWithCollapsedBar_deactivatesBackCallback() {
         withController { controller ->
             val activity = controller.get()
+            activity.collapseAppBar()
+            activity.backCallbackActive shouldBe true
+            controller.changeConfiguration { orientation = Configuration.ORIENTATION_LANDSCAPE }
             activity.appBar().seslIsCollapsed() shouldBe true
-            controller.changeConfiguration()
             activity.backCallbackActive shouldBe false
         }
     }
@@ -226,9 +228,6 @@ class CustomAboutActivityTest {
             activity.collapseAppBar()
             activity.backCallbackActive shouldBe true
             (shadowOf(activity as Activity) as ShadowActivity).setInMultiWindowMode(true)
-            controller.changeConfiguration()
-            activity.backCallbackActive shouldBe false
-            activity.appBar().seslIsCollapsed() shouldBe true
             controller.changeConfiguration()
             activity.backCallbackActive shouldBe false
         }
