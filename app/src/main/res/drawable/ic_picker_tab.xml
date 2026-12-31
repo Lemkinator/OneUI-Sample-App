@@ -15,6 +15,6 @@
     limitations under the License.
 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android" android:exitFadeDuration="150">
-    <item android:drawable="@drawable/ic_oui_pin" android:state_selected="true" />
-    <item android:drawable="@drawable/ic_oui_pin_outline" android:state_selected="false" />
+    <item android:drawable="@drawable/ic_picker" android:state_selected="true" />
+    <item android:drawable="@drawable/ic_picker_outline" />
 </selector>
