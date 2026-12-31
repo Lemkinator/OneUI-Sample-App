@@ -28,6 +28,7 @@ import android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.view.isVisible
+import androidx.core.widget.SeslScrollable
 import androidx.picker.app.SeslDatePickerDialog
 import androidx.picker.app.SeslTimePickerDialog
 import androidx.picker.widget.SeslDatePicker
@@ -75,6 +76,10 @@ class TabPickerFragment : AbsBaseFragment(R.layout.fragment_tab_picker) {
         binding.startEndTimeButton.setOnClickListener { pickerDialogHandler.openStartEndTimePickerDialog() }
         binding.colorButton.setOnClickListener { pickerDialogHandler.openColorPickerDialog() }
     }
+
+    override fun getScrollingView(): SeslScrollable = binding.root
+
+    override fun autoApplyBottomPadding(): Boolean = true
 
     override fun onDestroyView() {
         colorPickerDialog?.dismiss()

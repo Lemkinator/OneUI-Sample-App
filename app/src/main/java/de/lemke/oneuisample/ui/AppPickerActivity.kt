@@ -19,10 +19,13 @@ import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup.MarginLayoutParams
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.widget.SeslScrollable
 import androidx.picker.di.AppPickerContext
 import androidx.picker.model.AppInfo
 import androidx.picker.model.AppInfoData
@@ -38,16 +41,17 @@ import de.lemke.oneuisample.ui.util.collectState
 import de.lemke.oneuisample.ui.util.play
 import de.lemke.oneuisample.ui.util.showSoftInput
 import de.lemke.oneuisample.ui.util.suggestiveSnackBar
-import dev.oneuiproject.oneui.delegates.AppBarAwareYTranslator
-import dev.oneuiproject.oneui.delegates.ViewYTranslator
+import de.lemke.oneuisample.ui.util.useSolidSearchPlate
+import dev.oneuiproject.oneui.app.AbsFloatingScrollActivity
 import dev.oneuiproject.oneui.ktx.dpToPx
 import dev.oneuiproject.oneui.ktx.setEntries
+import dev.oneuiproject.oneui.layout.ToolbarLayout
 import dev.oneuiproject.oneui.layout.ToolbarLayout.SearchModeOnBackBehavior.CLEAR_DISMISS
 import dev.oneuiproject.oneui.layout.startSearchMode
 import dev.oneuiproject.oneui.recyclerview.ktx.seslSetFastScrollerAdditionalPadding
 
 @AndroidEntryPoint
-class AppPickerActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTranslator() {
+class AppPickerActivity : AbsFloatingScrollActivity() {
     private lateinit var binding: ActivityAppPickerBinding
     private val viewModel: AppPickerViewModel by viewModels()
     private val packageManagerHelper by lazy { AppPickerContext(this).packageManagerHelper }
@@ -75,9 +79,21 @@ class AppPickerActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTr
         binding = ActivityAppPickerBinding.inflate(layoutInflater)
         setContentView(binding.root)
         initSpinner()
-        binding.noEntryView.translateYWithAppBar(binding.toolbarLayout.appBarLayout, this)
         collectState(viewModel.state) { render(it) }
     }
+
+    override fun getLayout(): ToolbarLayout = binding.toolbarLayout
+
+    override fun getScrollingView(): SeslScrollable =
+        when {
+            binding.appPickerSelectLayout.isVisible -> binding.appPickerSelectLayout.appPickerStateView
+            binding.noEntryScrollView.isVisible -> binding.noEntryScrollView
+            else -> currentPicker
+        }
+
+    override fun autoApplyBottomPadding(): Boolean = true
+
+    override fun getAppBarTranslationViews(): Set<View> = setOf(binding.noEntryView)
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.app_picker, menu)
@@ -99,6 +115,7 @@ class AppPickerActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTr
             R.id.menu_app_picker_search -> {
                 binding.toolbarLayout.startSearchMode(
                     onStart = {
+                        it.useSolidSearchPlate()
                         it.queryHint = getString(R.string.search_apps)
                         it.showSoftInput()
                         binding.appPickerSpinner.isEnabled = false
@@ -169,12 +186,16 @@ class AppPickerActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTr
 
     private fun showAppPickerMode(isSelectLayoutMode: Boolean) {
         binding.appPickerSpinner.isVisible = !isSelectLayoutMode
+        binding.toolbarLayout.floatingTopLayout.isVisible = !isSelectLayoutMode
+        val spinnerHeight = if (isSelectLayoutMode) 0 else resources.getDimensionPixelSize(R.dimen.app_picker_spinner_height)
+        binding.appPickerFrame.updateLayoutParams<MarginLayoutParams> { topMargin = spinnerHeight }
         binding.appPickerSelectLayout.isVisible = isSelectLayoutMode
         if (isSelectLayoutMode) {
             binding.appPickerList.isVisible = false
             binding.appPickerGrid.isVisible = false
             binding.noEntryScrollView.isVisible = false
             configureSelectLayout()
+            rebindFloatingScrollView()
         }
     }
 
@@ -255,6 +276,8 @@ class AppPickerActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTr
             binding.noEntryLottie.play(delay = DEFAULT_LOTTIE_DELAY)
             currentPicker.isVisible = false
         }
+        rebindFloatingScrollView()
+        rebindYTranslation()
     }
 }
 

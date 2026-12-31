@@ -172,6 +172,18 @@ class TabIconsFragmentTest {
         }
     }
 
+    @Test
+    fun listAndIndexScroll_endAboveTheBottomTabs() {
+        withFragment {
+            val tabs = requireActivity().findViewById<View>(R.id.bottomTab)
+            val indexScroll = requireView().findViewById<View>(R.id.iconIndexScroll)
+            (iconList().paddingBottom >= tabs.height) shouldBe true
+            (indexScroll.bottomOnScreen() < tabs.bottomOnScreen() - tabs.height) shouldBe true
+        }
+    }
+
+    private fun View.bottomOnScreen() = IntArray(2).also(::getLocationOnScreen)[1] + height
+
     private fun TabIconsFragment.drawer() = requireActivity().findViewById<DrawerLayout>(R.id.drawerLayout)
 
     private fun TabIconsFragment.menu(itemId: Int): Boolean =
@@ -180,8 +192,7 @@ class TabIconsFragmentTest {
     private fun TabIconsFragment.searchView(): SearchView =
         requireActivity().findViewById<View>(android.R.id.content).findSearchView().shouldNotBeNull()
 
-    private fun TabIconsFragment.actionModeMenu() =
-        requireActivity().findViewById<Toolbar>(designR.id.toolbarlayout_action_mode_toolbar).menu
+    private fun TabIconsFragment.actionModeMenu() = requireActivity().findViewById<Toolbar>(designR.id.tbl_action_mode_toolbar).menu
 
     private fun TabIconsFragment.actionModeItem(title: String): View =
         requireActivity().findViewById<View>(android.R.id.content).findByTitle(title).shouldNotBeNull()
@@ -483,7 +494,7 @@ class TabIconsFragmentTest {
     fun actionMode_selectAll_selectsEveryIcon() {
         withFragment {
             startActionMode()
-            requireActivity().findViewById<View>(designR.id.toolbarlayout_selectall).performClick()
+            requireActivity().findViewById<View>(designR.id.tbl_action_mode_selectall).performClick()
             shadowOf(Looper.getMainLooper()).idle()
             val adapter = adapter()
             adapter.itemCount shouldBe ALL_ICON_COUNT

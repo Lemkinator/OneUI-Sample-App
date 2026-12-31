@@ -14,28 +14,14 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:transitionGroup="true">
 
-    <dev.oneuiproject.oneui.widget.MarginsTabLayout
-        android:id="@+id/fragmentDesignSubTabs"
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPager2Design"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:seslTabStyle="Sub" />
+        android:layout_height="match_parent" />
 
-    <dev.oneuiproject.oneui.widget.RoundedFrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
-
-        <androidx.viewpager2.widget.ViewPager2
-            android:id="@+id/viewPager2Design"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-    </dev.oneuiproject.oneui.widget.RoundedFrameLayout>
-</LinearLayout>
+</FrameLayout>

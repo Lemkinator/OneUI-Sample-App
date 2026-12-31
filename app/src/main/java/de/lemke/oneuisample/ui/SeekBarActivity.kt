@@ -16,13 +16,15 @@
 package de.lemke.oneuisample.ui
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.SeslScrollable
 import dagger.hilt.android.AndroidEntryPoint
 import de.lemke.oneuisample.databinding.ActivitySeekBarBinding
+import dev.oneuiproject.oneui.app.AbsFloatingScrollActivity
 import dev.oneuiproject.oneui.ktx.updateDualColorRange
+import dev.oneuiproject.oneui.layout.ToolbarLayout
 
 @AndroidEntryPoint
-class SeekBarActivity : AppCompatActivity() {
+class SeekBarActivity : AbsFloatingScrollActivity() {
     private lateinit var binding: ActivitySeekBarBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,6 +34,12 @@ class SeekBarActivity : AppCompatActivity() {
         binding.seekbarOverlap.updateDualColorRange(DUAL_COLOR_RANGE)
         binding.seekbarLevelSeamless.setSeamless(true)
     }
+
+    override fun getLayout(): ToolbarLayout = binding.root
+
+    override fun getScrollingView(): SeslScrollable = binding.seekBarScrollView
+
+    override fun autoApplyBottomPadding(): Boolean = true
 
     companion object {
         private const val DUAL_COLOR_RANGE = 70

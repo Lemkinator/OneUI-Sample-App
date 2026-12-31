@@ -190,3 +190,12 @@ use the inline form), plus one source-level suppress:
 Settings and the header About button launch via `popOverOrStartActivity` (`ui/util/PopOverOrStartActivityUtils.kt`; pop-over on a One UI
 tablet layout, plain launch otherwise); every other activity launch, including CustomAbout from Settings, uses
 `startActivity(Intent(...))`. `NavigationView.onNavigationSingleClick` debounces rapid taps.
+
+**Floating bars** - A screen with a scrolling view extends `AbsFloatingScrollActivity` or `AbsFloatingScrollFragment`: the library binds the
+list from `getScrollingView()` to the blurred bars and adds the covered height to its bottom padding. If the scrolling view of a screen
+changes, call `rebindFloatingScrollView()`. A host whose pages bring their own lists returns `null`. The preference list uses
+`FloatingPreferenceFragment`. The subtabs of the Design tab live in `activity_main.xml` (`designSubTabs`), and `TabDesignFragment` shows and
+hides them.
+
+**Color palette** - `res/xml/meta_sample_app.xml` exists once per build type, because it names the package it targets. Change the `main`
+and the `debug` file together (`PaletteMetadataTest`).

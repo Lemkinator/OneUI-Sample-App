@@ -21,7 +21,7 @@
 
     <item
         android:id="@+id/popup_menu"
-        android:icon="@drawable/ic_oui_category_location"
+        android:icon="@drawable/ic_oui_popup_player"
         android:title="@string/popup_menu"
         app:actionViewClass="dev.oneuiproject.oneui.navigation.widget.DrawerCategoryItemView" />
 

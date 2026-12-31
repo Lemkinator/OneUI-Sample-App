@@ -16,11 +16,11 @@
 package de.lemke.oneuisample.ui.fragments
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
+import android.view.ViewGroup.MarginLayoutParams
 import androidx.appcompat.widget.SeslProgressBar
-import androidx.fragment.app.Fragment
+import androidx.core.view.updateLayoutParams
+import androidx.core.widget.SeslScrollable
 import androidx.lifecycle.Lifecycle.State.RESUMED
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
@@ -28,6 +28,8 @@ import de.lemke.oneuisample.R
 import de.lemke.oneuisample.databinding.FragmentTabDesignSubtabProgressBarBinding
 import de.lemke.oneuisample.ui.util.autoCleared
 import de.lemke.oneuisample.ui.util.launchAndRepeatWithViewLifecycle
+import dev.oneuiproject.oneui.app.AbsFloatingScrollFragment
+import dev.oneuiproject.oneui.delegates.FloatingScrollDelegate.ToolbarLayoutHost
 import dev.oneuiproject.oneui.dialog.ProgressDialog
 import dev.oneuiproject.oneui.dialog.ProgressDialog.ProgressStyle
 import kotlin.time.Duration.Companion.milliseconds
@@ -35,14 +37,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class SubtabProgressBarFragment : Fragment() {
+class SubtabProgressBarFragment : AbsFloatingScrollFragment(R.layout.fragment_tab_design_subtab_progress_bar) {
     private val binding by autoCleared { FragmentTabDesignSubtabProgressBarBinding.bind(requireView()) }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View = FragmentTabDesignSubtabProgressBarBinding.inflate(inflater, container, false).root
 
     override fun onViewCreated(
         view: View,
@@ -59,6 +55,23 @@ class SubtabProgressBarFragment : Fragment() {
         binding.progressbar5.max = PROGRESS_MAX
         startProgressUpdater()
         binding.buttonShowProgressDialog.setOnClickListener { showProgressDialogDemo() }
+    }
+
+    override fun getScrollingView(): SeslScrollable = binding.progressScrollView
+
+    override fun autoApplyBottomPadding(): Boolean = true
+
+    override fun onBottomOcclusionChanged(
+        bottomOcclusion: Int,
+        navBarInset: Int,
+        ablCurrentHeight: Int,
+    ) {
+        // The page is as high as the window but starts below the app bar. The action bar itself only makes up for the expanded part.
+        val collapsedHeight = (requireActivity() as ToolbarLayoutHost).getLayout().appBarLayout.seslGetCollapsedHeight()
+        val gap = resources.getDimensionPixelSize(R.dimen.floating_margin)
+        binding.floatingActionBar.updateLayoutParams<MarginLayoutParams> {
+            bottomMargin = bottomOcclusion + collapsedHeight.toInt() + gap
+        }
     }
 
     private fun startProgressUpdater() {

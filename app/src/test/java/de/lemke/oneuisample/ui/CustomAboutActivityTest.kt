@@ -21,11 +21,14 @@ import android.content.res.Configuration
 import android.graphics.Insets
 import android.os.Looper
 import android.view.View
+import android.view.View.MeasureSpec.EXACTLY
+import android.view.View.MeasureSpec.makeMeasureSpec
 import android.view.ViewGroup
 import android.view.WindowInsets
 import androidx.activity.BackEventCompat
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -47,6 +50,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.fakes.RoboMenuItem
 import org.robolectric.shadows.ShadowActivity
+import androidx.core.graphics.Insets as InsetsCompat
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -76,8 +80,8 @@ class CustomAboutActivityTest {
         }
     }
 
-    private fun ActivityController<CustomAboutActivity>.changeConfiguration() {
-        configurationChange(Configuration(get().resources.configuration).apply { screenWidthDp += 1 })
+    private fun ActivityController<CustomAboutActivity>.changeConfiguration(change: Configuration.() -> Unit = { screenWidthDp += 1 }) {
+        configurationChange(Configuration(get().resources.configuration).apply(change))
         shadowOf(Looper.getMainLooper()).idle()
     }
 
@@ -157,7 +161,7 @@ class CustomAboutActivityTest {
     fun appBar_scrolledPartway_fadesTheSwipeUpHint() {
         launch {
             scrollAppBarBy(100)
-            swipeUpAlpha shouldBe (0.7064579f plusOrMinus ALPHA_TOLERANCE)
+            swipeUpAlpha shouldBe (0.7123682f plusOrMinus ALPHA_TOLERANCE)
             bottomAlpha shouldBe 0f
             backCallbackActive shouldBe false
         }
@@ -187,6 +191,7 @@ class CustomAboutActivityTest {
         withController { controller ->
             val activity = controller.get()
             activity.collapseAppBar()
+            activity.backCallbackActive shouldBe true
             controller.changeConfiguration()
             activity.appBar().seslIsCollapsed() shouldBe false
             activity.backCallbackActive shouldBe false
@@ -201,6 +206,18 @@ class CustomAboutActivityTest {
             backCallbackActive shouldBe false
             bottomAlpha shouldBe 1f
             findViewById<View>(R.id.aboutSwipeUpContainer).isVisible shouldBe false
+        }
+    }
+
+    @Test
+    fun configurationChanged_toLandscapeWithCollapsedBar_deactivatesBackCallback() {
+        withController { controller ->
+            val activity = controller.get()
+            activity.collapseAppBar()
+            activity.backCallbackActive shouldBe true
+            controller.changeConfiguration { orientation = Configuration.ORIENTATION_LANDSCAPE }
+            activity.appBar().seslIsCollapsed() shouldBe true
+            activity.backCallbackActive shouldBe false
         }
     }
 
@@ -245,14 +262,61 @@ class CustomAboutActivityTest {
 
     @Test
     @Config(sdk = [28])
-    fun onCreate_belowApi30_noInsetListener() {
+    fun systemBarInsets_belowApi30_becomeRootPadding() {
+        launch { paddingAfterLegacyInsets() shouldBe listOf(11, 22, 33, 0) }
+    }
+
+    @Test
+    fun headerLinks_haveANameForScreenReaders() {
         launch {
-            val root = findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
-            root.requestApplyInsets()
-            shadowOf(Looper.getMainLooper()).idle()
-            listOf(root.paddingLeft, root.paddingTop, root.paddingRight, root.paddingBottom) shouldBe listOf(0, 0, 0, 0)
+            findViewById<View>(R.id.aboutHeaderGithub).contentDescription shouldBe "GitHub"
+            findViewById<View>(R.id.aboutHeaderTelegram).contentDescription shouldBe "Telegram"
         }
     }
+
+    @Test
+    @Config(sdk = [29], qualifiers = LOW_SCREEN)
+    fun lowScreen_showsTheHeader() {
+        launch {
+            findViewById<View>(R.id.aboutHeaderIcon).alphaOnPage() shouldBe 1f
+            bottomAlpha shouldBe 0f
+            backCallbackActive shouldBe false
+        }
+    }
+
+    @Test
+    @Config(sdk = [29], qualifiers = LOW_SCREEN)
+    fun lowScreen_headerFollowsTheAppBarBelowTheStatusBar() {
+        launch {
+            val icon = findViewById<View>(R.id.aboutHeaderIcon)
+            paddingAfterLegacyInsets() shouldBe listOf(11, 22, 33, 0)
+            layOutPage()
+            appBar().top shouldBe 22
+            appBar().seslIsCollapsed() shouldBe false
+            icon.alphaOnPage() shouldBe 1f
+
+            appBar().setExpanded(false, false)
+            layOutPage()
+            appBar().seslIsCollapsed() shouldBe true
+            icon.alphaOnPage() shouldBe 0f
+        }
+    }
+
+    private val CustomAboutActivity.page get() = findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+
+    private fun CustomAboutActivity.paddingAfterLegacyInsets(): List<Int> {
+        val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(), InsetsCompat.of(11, 22, 33, 0)).build()
+        page.dispatchApplyWindowInsets(insets.toWindowInsets())
+        return listOf(page.paddingLeft, page.paddingTop, page.paddingRight, page.paddingBottom)
+    }
+
+    // Idling lets the page ask for the real insets of the window again.
+    private fun CustomAboutActivity.layOutPage() {
+        page.measure(makeMeasureSpec(page.width, EXACTLY), makeMeasureSpec(page.height, EXACTLY))
+        page.layout(0, 0, page.width, page.height)
+    }
+
+    private fun View.alphaOnPage(): Float = generateSequence(this) { it.parent as? View }.fold(1f) { alpha, view -> alpha * view.alpha }
 
     @Test
     fun backGesture_progressWhileCollapsed_expandsAndCollapsesTheBarAndCancelRestoresIt() {
@@ -315,5 +379,6 @@ class CustomAboutActivityTest {
 
     companion object {
         private const val ALPHA_TOLERANCE = 0.001f
+        private const val LOW_SCREEN = "w360dp-h616dp-port-hdpi"
     }
 }

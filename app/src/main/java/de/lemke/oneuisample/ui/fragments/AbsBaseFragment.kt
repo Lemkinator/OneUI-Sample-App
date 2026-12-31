@@ -17,13 +17,12 @@ package de.lemke.oneuisample.ui.fragments
 
 import android.os.Bundle
 import androidx.annotation.LayoutRes
-import androidx.fragment.app.Fragment
 import com.google.android.material.transition.MaterialSharedAxis
+import dev.oneuiproject.oneui.app.AbsFloatingScrollFragment
 
-@Suppress("AbstractClassCanBeConcreteClass")
 abstract class AbsBaseFragment(
     @LayoutRes layoutResId: Int,
-) : Fragment(layoutResId) {
+) : AbsFloatingScrollFragment(layoutResId) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enterTransition = MaterialSharedAxis(MaterialSharedAxis.Y, true)

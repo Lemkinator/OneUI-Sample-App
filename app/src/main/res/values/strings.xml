@@ -67,12 +67,12 @@
 
     <!--OOBE-->
     <string name="oobe">OOBE</string>
-    <string name="oobe_onboard_msg1_title">Beautiful design</string>.
-    <string name="oobe_onboard_msg2_title">Free</string>
-    <string name="oobe_onboard_msg3_title">No ads</string>
-    <string name="oobe_onboard_msg1_summary">A nice app with OneUI design.</string>
-    <string name="oobe_onboard_msg2_summary">No subscriptions, no in-app purchases, no costs at all.</string>
-    <string name="oobe_onboard_msg3_summary">No annoying ads.</string>
+    <string name="oobe_onboard_msg1_title">Try it yourself</string>
+    <string name="oobe_onboard_msg2_title">Light and dark</string>
+    <string name="oobe_onboard_msg3_title">Phone and tablet</string>
+    <string name="oobe_onboard_msg1_summary">Tap, swipe and pick, as in a real app.</string>
+    <string name="oobe_onboard_msg2_summary">Compare every page in both designs.</string>
+    <string name="oobe_onboard_msg3_summary">The layout adapts to your screen.</string>
     <string name="tos">Terms of Service</string>
     <string name="tos_content">It is not permitted to use this app contrary to morality or the laws in force. \n\nYou also agree that you will not use this app for any purposes prohibited by United States law, including, without limitation, the development, design, manufacture, or production of missile, chemical or biological weapons. \nHowever, this restriction will not apply in the event of the occurrence (certified by the United States Centers for Disease Control or successor body) of a widespread viral infection transmitted via bites or contact with bodily fluids that causes human corpses to reanimate and seek to consume living human flesh, blood, brain or nerve tissue and is likely to result in the fall of organized civilization. </string>
     <string name="oobe_tos_text">By continuing, you agree to the %1$s.</string>

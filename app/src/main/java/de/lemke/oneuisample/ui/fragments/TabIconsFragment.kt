@@ -21,12 +21,16 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.View.VISIBLE
+import android.view.ViewGroup.MarginLayoutParams
+import androidx.annotation.ColorInt
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.SearchView
 import androidx.core.graphics.toColorInt
 import androidx.core.view.MenuProvider
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.widget.SeslScrollable
 import androidx.indexscroll.widget.SeslArrayIndexer
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.ItemTouchHelper.START
@@ -49,10 +53,10 @@ import de.lemke.oneuisample.ui.util.play
 import de.lemke.oneuisample.ui.util.showSoftInput
 import de.lemke.oneuisample.ui.util.showTipPopup
 import de.lemke.oneuisample.ui.util.suggestiveSnackBar
-import dev.oneuiproject.oneui.delegates.AppBarAwareYTranslator
-import dev.oneuiproject.oneui.delegates.ViewYTranslator
+import de.lemke.oneuisample.ui.util.useSolidSearchPlate
 import dev.oneuiproject.oneui.ktx.clearBadge
 import dev.oneuiproject.oneui.ktx.dpToPx
+import dev.oneuiproject.oneui.ktx.getRoundedCornerColor
 import dev.oneuiproject.oneui.ktx.hideSoftInput
 import dev.oneuiproject.oneui.ktx.setBadge
 import dev.oneuiproject.oneui.layout.Badge
@@ -74,7 +78,7 @@ import kotlinx.coroutines.flow.collectLatest
 import dev.oneuiproject.oneui.R as iconsR
 
 @AndroidEntryPoint
-class TabIconsFragment : AbsBaseFragment(R.layout.fragment_tab_icons), ViewYTranslator by AppBarAwareYTranslator() {
+class TabIconsFragment : AbsBaseFragment(R.layout.fragment_tab_icons) {
     private val binding by autoCleared { FragmentTabIconsBinding.bind(requireView()) }
 
     private lateinit var drawerLayout: DrawerLayout
@@ -113,6 +117,7 @@ class TabIconsFragment : AbsBaseFragment(R.layout.fragment_tab_icons), ViewYTran
             ) {
                 userSettings.searchActive = isActive
                 if (isActive) {
+                    searchView.useSolidSearchPlate()
                     searchView.setQuery(userSettings.search, false)
                     searchView.showSoftInput()
                     searchView.seslSetOverflowMenuButtonIcon(
@@ -143,9 +148,28 @@ class TabIconsFragment : AbsBaseFragment(R.layout.fragment_tab_icons), ViewYTran
         userSettings.searchActive = false
         launchAndRepeatWithViewLifecycle { observeIconList().collectLatest { updateList(it) } }
         launchAndRepeatWithViewLifecycle { userSettings.flow.collectLatest(::applyUserSettings) }
-        binding.noEntryView.translateYWithAppBar(requireActivity().findViewById<DrawerLayout>(R.id.drawerLayout).appBarLayout, this)
         showMultiSelectTip()
         binding.fabIcons.setOnClickListener { showFabTip() }
+    }
+
+    override fun getScrollingView(): SeslScrollable =
+        if (binding.noEntryScrollView.isVisible) binding.noEntryScrollView else binding.iconList
+
+    override fun autoApplyBottomPadding(): Boolean = true
+
+    override fun getAppBarTranslationViews(): Set<View> = setOf(binding.noEntryView)
+
+    @ColorInt
+    override fun getFadingEdgeColor(): Int = requireContext().getRoundedCornerColor()
+
+    override fun onBottomOcclusionChanged(
+        bottomOcclusion: Int,
+        navBarInset: Int,
+        ablCurrentHeight: Int,
+    ) {
+        // The page is as high as the window but starts below the app bar.
+        val gap = resources.getDimensionPixelSize(R.dimen.floating_margin)
+        binding.iconIndexScroll.updateLayoutParams<MarginLayoutParams> { bottomMargin = bottomOcclusion + ablCurrentHeight + gap }
     }
 
     private fun setupMenuProvider() =
@@ -200,6 +224,8 @@ class TabIconsFragment : AbsBaseFragment(R.layout.fragment_tab_icons), ViewYTran
             val indexCharacterString = indexChars.joinToString("")
             binding.iconIndexScroll.setIndexer(SeslArrayIndexer(names, indexCharacterString))
         }
+        rebindFloatingScrollView()
+        rebindYTranslation()
     }
 
     private fun IconAdapter.setupOnClickListeners() {

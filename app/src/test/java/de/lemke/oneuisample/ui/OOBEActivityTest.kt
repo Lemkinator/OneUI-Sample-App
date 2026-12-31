@@ -24,6 +24,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -42,6 +45,7 @@ import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -78,6 +82,38 @@ class OOBEActivityTest {
         val dialog = ShadowDialog.getLatestDialog() as AlertDialog
         dialog.isShowing shouldBe true
         dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString() shouldBe "Terms of Service"
+    }
+
+    @Test
+    fun header_showsTheAppNameAsHeading() {
+        launch {
+            val title = findViewById<TextView>(R.id.oobeTitle)
+            title.text.toString() shouldBe "OneUI Sample App (Debug)"
+            ViewCompat.isAccessibilityHeading(title) shouldBe true
+        }
+    }
+
+    @Test
+    fun systemBarInsets_becomePagePadding() {
+        launch { paddingAfterInsets() shouldBe listOf(11, 22, 33, 44) }
+    }
+
+    @Test
+    fun systemBarInsets_withFitsSystemWindowsDecor_addNoPadding() {
+        val controller = Robolectric.buildActivity(OOBEActivity::class.java)
+        val activity = controller.get()
+        activity.window.decorView.fitsSystemWindows = true
+        controller.setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        activity.paddingAfterInsets() shouldBe listOf(0, 0, 0, 0)
+        controller.pause().stop().destroy()
+    }
+
+    private fun OOBEActivity.paddingAfterInsets(): List<Int> {
+        val page = findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+        val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(11, 22, 33, 44)).build()
+        ViewCompat.dispatchApplyWindowInsets(page, insets)
+        return listOf(page.paddingLeft, page.paddingTop, page.paddingRight, page.paddingBottom)
     }
 
     @Test

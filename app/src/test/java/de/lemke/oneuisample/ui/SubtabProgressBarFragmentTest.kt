@@ -99,10 +99,22 @@ class SubtabProgressBarFragmentTest {
     fun progressBars_advanceWhileResumed() {
         withFragment {
             val bar = requireView().findViewById<SeslProgressBar>(R.id.progressbar1)
+            val start = bar.progress
             shadowOf(Looper.getMainLooper()).idleFor(160, TimeUnit.MILLISECONDS)
-            bar.progress shouldBe 12
+            bar.progress shouldBe start + 10
         }
     }
+
+    @Test
+    fun floatingActionBar_endsAboveTheBottomTabs() {
+        withFragment {
+            val tabs = requireActivity().findViewById<View>(R.id.bottomTab)
+            val actionBar = requireView().findViewById<View>(R.id.floatingActionBar)
+            (actionBar.bottomOnScreen() < tabs.bottomOnScreen() - tabs.height) shouldBe true
+        }
+    }
+
+    private fun View.bottomOnScreen() = IntArray(2).also(::getLocationOnScreen)[1] + height
 
     companion object {
         private const val PROGRESS_BAR_SUBTAB_INDEX = 1

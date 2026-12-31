@@ -15,35 +15,41 @@
  */
 package de.lemke.oneuisample.ui
 
-import android.annotation.SuppressLint
 import android.os.Bundle
+import android.view.View
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SeslSwitchBar
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.SeslScrollable
 import dagger.hilt.android.AndroidEntryPoint
 import de.lemke.oneuisample.databinding.ActivitySwitchbarBinding
 import de.lemke.oneuisample.ui.util.DEFAULT_LOTTIE_DELAY
 import de.lemke.oneuisample.ui.util.collectState
 import de.lemke.oneuisample.ui.util.play
-import dev.oneuiproject.oneui.delegates.AppBarAwareYTranslator
-import dev.oneuiproject.oneui.delegates.ViewYTranslator
+import dev.oneuiproject.oneui.app.AbsFloatingScrollActivity
+import dev.oneuiproject.oneui.layout.ToolbarLayout
 
 @AndroidEntryPoint
-class SwitchBarActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTranslator(), SeslSwitchBar.OnSwitchChangeListener {
+class SwitchBarActivity : AbsFloatingScrollActivity(), SeslSwitchBar.OnSwitchChangeListener {
     private lateinit var binding: ActivitySwitchbarBinding
     private val viewModel: SwitchBarViewModel by viewModels()
 
-    @SuppressLint("RestrictedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySwitchbarBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.root.switchBar.addOnSwitchChangeListener(this)
-        binding.switchBarExample.translateYWithAppBar(binding.root.appBarLayout, this)
+        binding.switchBar.addOnSwitchChangeListener(this)
         collectState(viewModel.state) { render(it) }
     }
+
+    override fun getLayout(): ToolbarLayout = binding.root
+
+    override fun getScrollingView(): SeslScrollable = binding.switchBarScrollView
+
+    override fun autoApplyBottomPadding(): Boolean = true
+
+    override fun getAppBarTranslationViews(): Set<View> = setOf(binding.switchBarExample)
 
     override fun onSwitchChanged(
         switchCompat: SwitchCompat,
@@ -53,7 +59,7 @@ class SwitchBarActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTr
     }
 
     private fun render(state: SwitchBarUiState) {
-        binding.root.switchBar.apply {
+        binding.switchBar.apply {
             if (isChecked != state.enabled) {
                 removeOnSwitchChangeListener(this@SwitchBarActivity)
                 isChecked = state.enabled
@@ -64,7 +70,7 @@ class SwitchBarActivity : AppCompatActivity(), ViewYTranslator by AppBarAwareYTr
     }
 
     private fun update(enabled: Boolean) {
-        binding.root.switchBar.apply {
+        binding.switchBar.apply {
             setProgressBarVisible(true)
             postDelayed({ setProgressBarVisible(false) }, PROGRESS_HIDE_DELAY_MS)
         }

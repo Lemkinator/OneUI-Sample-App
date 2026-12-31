@@ -18,8 +18,8 @@ package de.lemke.oneuisample.ui
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.core.widget.SeslScrollable
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mikepenz.aboutlibraries.Libs
@@ -31,12 +31,15 @@ import de.lemke.oneuisample.databinding.ItemLibraryBinding
 import de.lemke.oneuisample.ui.fragments.LibraryDetailFragment
 import de.lemke.oneuisample.ui.util.author
 import de.lemke.oneuisample.ui.util.licenceSummary
+import dev.oneuiproject.oneui.app.AbsFloatingScrollActivity
+import dev.oneuiproject.oneui.layout.ToolbarLayout
 import dev.oneuiproject.oneui.recyclerview.ktx.enableCoreSeslFeatures
 import dev.oneuiproject.oneui.utils.ItemDecorRule.ALL
 import dev.oneuiproject.oneui.utils.ItemDecorRule.NONE
 import dev.oneuiproject.oneui.utils.SemItemDecoration
 
-class LibsActivity : AppCompatActivity() {
+class LibsActivity : AbsFloatingScrollActivity() {
+    private lateinit var binding: ActivityLibsBinding
     internal val libraries: List<Library> by lazy {
         Libs
             .Builder()
@@ -47,7 +50,7 @@ class LibsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val binding = ActivityLibsBinding.inflate(layoutInflater)
+        binding = ActivityLibsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.libraries.apply {
             layoutManager = LinearLayoutManager(context)
@@ -57,6 +60,12 @@ class LibsActivity : AppCompatActivity() {
             enableCoreSeslFeatures()
         }
     }
+
+    override fun getLayout(): ToolbarLayout = binding.root
+
+    override fun getScrollingView(): SeslScrollable = binding.libraries
+
+    override fun autoApplyBottomPadding(): Boolean = true
 }
 
 private class LibraryAdapter(

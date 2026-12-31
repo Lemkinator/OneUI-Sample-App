@@ -18,6 +18,7 @@ package de.lemke.oneuisample.ui
 import android.app.Application
 import android.content.Intent
 import android.os.Looper
+import androidx.core.view.isVisible
 import androidx.navigation.fragment.NavHostFragment
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -29,8 +30,10 @@ import de.lemke.oneuisample.HiltTestRule
 import de.lemke.oneuisample.R
 import de.lemke.oneuisample.bypassOobe
 import de.lemke.oneuisample.data.UserSettings
+import dev.oneuiproject.oneui.widget.RoundedTabLayout
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
+import io.kotest.matchers.shouldBe
 import javax.inject.Inject
 import org.junit.Before
 import org.junit.Rule
@@ -83,4 +86,30 @@ class TabDesignFragmentTest {
             pager.adapter.shouldBeNull()
         }
     }
+
+    @Test
+    fun subTabs_showOnlyWhileTheDesignTabIsOpen() {
+        ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
+            shadowOf(Looper.getMainLooper()).idle()
+            scenario.onActivity { it.subTabTitles() shouldBe listOf("Widgets", "ProgressBar", "QR") }
+            scenario.onActivity { it.subTabsShown() shouldBe listOf(true, true) }
+
+            scenario.onActivity { it.navController().navigate(R.id.icons_dest) }
+            shadowOf(Looper.getMainLooper()).idle()
+            scenario.onActivity { it.subTabsShown() shouldBe listOf(false, false) }
+
+            scenario.onActivity { it.navController().popBackStack() }
+            shadowOf(Looper.getMainLooper()).idle()
+            scenario.onActivity { it.subTabsShown() shouldBe listOf(true, true) }
+        }
+    }
+
+    private fun MainActivity.navController() =
+        (supportFragmentManager.findFragmentById(R.id.navigationHost) as NavHostFragment).navController
+
+    private fun MainActivity.subTabs() = findViewById<RoundedTabLayout>(R.id.designSubTabs)
+
+    private fun MainActivity.subTabTitles() = (0 until subTabs().tabCount).map { subTabs().getTabAt(it)?.text.toString() }
+
+    private fun MainActivity.subTabsShown() = listOf(subTabs().isVisible, getLayout().floatingTopLayout.isVisible)
 }

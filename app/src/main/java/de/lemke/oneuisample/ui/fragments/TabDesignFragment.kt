@@ -18,14 +18,21 @@ package de.lemke.oneuisample.ui.fragments
 import android.os.Bundle
 import android.view.View
 import androidx.annotation.StringRes
+import androidx.core.view.isVisible
+import androidx.core.widget.SeslScrollable
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
 import androidx.viewpager2.adapter.FragmentStateAdapter
-import com.google.android.material.tabs.TabLayoutMediator
 import de.lemke.oneuisample.R
 import de.lemke.oneuisample.databinding.FragmentTabDesignBinding
 import de.lemke.oneuisample.ui.util.autoCleared
+import dev.oneuiproject.oneui.delegates.FloatingScrollDelegate.ToolbarLayoutHost
+import dev.oneuiproject.oneui.utils.TabPagerMediator
+import dev.oneuiproject.oneui.widget.RoundedTabLayout
 
 private enum class DesignSubtab(
     @field:StringRes val title: Int,
@@ -36,8 +43,16 @@ private enum class DesignSubtab(
     QR(R.string.qr, ::SubtabQrFragment),
 }
 
+/** Keeps the app bar state of each subtab for [TabPagerMediator.synchronizeAppBar]. */
+class TabDesignViewModel(
+    val savedStateHandle: SavedStateHandle,
+) : ViewModel()
+
 class TabDesignFragment : AbsBaseFragment(R.layout.fragment_tab_design) {
     private val binding by autoCleared { FragmentTabDesignBinding.bind(requireView()) }
+    private val viewModel: TabDesignViewModel by viewModels()
+    private val toolbarLayout get() = (requireActivity() as ToolbarLayoutHost).getLayout()
+    private val subTabs get() = requireActivity().findViewById<RoundedTabLayout>(R.id.designSubTabs)
 
     override fun onViewCreated(
         view: View,
@@ -48,19 +63,34 @@ class TabDesignFragment : AbsBaseFragment(R.layout.fragment_tab_design) {
         pager.adapter = TabDesignSubtabsAdapter(this)
         pager.seslSetSuggestionPaging(true)
         pager.offscreenPageLimit = 2
-        val tabLayoutMediator =
-            TabLayoutMediator(binding.fragmentDesignSubTabs, pager) { tab, position ->
-                tab.text = getString(DesignSubtab.entries[position].title)
-            }
-        tabLayoutMediator.attach()
         viewLifecycleOwner.lifecycle.addObserver(
             object : DefaultLifecycleObserver {
                 override fun onDestroy(owner: LifecycleOwner) {
-                    tabLayoutMediator.detach()
                     pager.adapter = null
                 }
             },
         )
+        TabPagerMediator(viewLifecycleOwner, subTabs, pager) { tab, position ->
+            tab.text = getString(DesignSubtab.entries[position].title)
+        }.synchronizeAppBar(toolbarLayout, childFragmentManager, viewModel.savedStateHandle)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        showSubTabs(true)
+    }
+
+    override fun onStop() {
+        showSubTabs(false)
+        super.onStop()
+    }
+
+    /** Null, because each subtab brings its own list. */
+    override fun getScrollingView(): SeslScrollable? = null
+
+    private fun showSubTabs(visible: Boolean) {
+        subTabs.isVisible = visible
+        toolbarLayout.floatingTopLayout.isVisible = visible
     }
 }
 

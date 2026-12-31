@@ -123,10 +123,12 @@ subprojects {
                 dependencies {
                     components {
                         withModule("sesl.androidx.core:core") {
-                            allVariants { withCapabilities { addCapability("androidx.core", "core", id.version) } }
-                        }
-                        withModule("sesl.androidx.core:core-ktx") {
-                            allVariants { withCapabilities { addCapability("androidx.core", "core-ktx", id.version) } }
+                            allVariants {
+                                withCapabilities {
+                                    addCapability("androidx.core", "core", id.version)
+                                    addCapability("androidx.core", "core-ktx", id.version)
+                                }
+                            }
                         }
                     }
                 }

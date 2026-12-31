@@ -27,17 +27,16 @@ import android.util.Log
 import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
 import androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
 import androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
 import androidx.core.net.toUri
+import androidx.core.widget.SeslScrollable
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.EditTextPreference
 import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceScreen
 import androidx.preference.SeslSwitchPreferenceScreen
 import androidx.preference.SwitchPreferenceCompat
@@ -45,13 +44,16 @@ import dagger.hilt.android.AndroidEntryPoint
 import de.lemke.oneuisample.R
 import de.lemke.oneuisample.data.UserSettings
 import de.lemke.oneuisample.databinding.ActivitySettingsBinding
+import de.lemke.oneuisample.ui.fragments.FloatingPreferenceFragment
 import de.lemke.oneuisample.ui.util.collectState
 import de.lemke.oneuisample.ui.util.requirePreference
 import de.lemke.oneuisample.ui.util.suggestiveSnackBar
 import de.lemke.oneuisample.ui.util.withSystemService
+import dev.oneuiproject.oneui.app.AbsFloatingScrollActivity
 import dev.oneuiproject.oneui.ktx.addRelativeLinksCard
 import dev.oneuiproject.oneui.ktx.onClick
 import dev.oneuiproject.oneui.ktx.onNewValue
+import dev.oneuiproject.oneui.layout.ToolbarLayout
 import dev.oneuiproject.oneui.preference.HorizontalRadioPreference
 import dev.oneuiproject.oneui.preference.InsetPreferenceCategory
 import dev.oneuiproject.oneui.preference.SuggestionCardPreference
@@ -66,7 +68,7 @@ import kotlinx.coroutines.launch
 import dev.oneuiproject.oneui.design.R as designR
 
 @AndroidEntryPoint
-class SettingsActivity : AppCompatActivity() {
+class SettingsActivity : AbsFloatingScrollActivity() {
     private lateinit var binding: ActivitySettingsBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,8 +78,13 @@ class SettingsActivity : AppCompatActivity() {
         if (savedInstanceState == null) supportFragmentManager.beginTransaction().replace(R.id.settings, SettingsFragment()).commit()
     }
 
+    override fun getLayout(): ToolbarLayout = binding.root
+
+    /** Null, because the list belongs to the fragment. */
+    override fun getScrollingView(): SeslScrollable? = null
+
     @AndroidEntryPoint
-    class SettingsFragment : PreferenceFragmentCompat() {
+    class SettingsFragment : FloatingPreferenceFragment() {
         @Inject
         lateinit var userSettings: UserSettings
         private lateinit var darkModePref: HorizontalRadioPreference
