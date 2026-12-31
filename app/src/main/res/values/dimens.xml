@@ -19,4 +19,9 @@
     <dimen name="design_subtabs_height">56dp</dimen>
     <dimen name="floating_margin">10dp</dimen>
     <dimen name="floating_action_bar_clearance">66dp</dimen>
+    <dimen name="oobe_icon_size">69dp</dimen>
+    <dimen name="oobe_top_padding">56dp</dimen>
+    <dimen name="oobe_tips_margin_horizontal">0dp</dimen>
+    <dimen name="oobe_tips_margin_vertical">28dp</dimen>
+    <dimen name="oobe_footer_margin">24dp</dimen>
 </resources>

@@ -30,7 +30,11 @@ import android.widget.LinearLayout.LayoutParams
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat.Type.displayCutout
+import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle.State.RESUMED
 import dagger.hilt.android.AndroidEntryPoint
 import de.lemke.oneuisample.R
@@ -47,12 +51,22 @@ class OOBEActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityOobeBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.root.setTitle(getString(R.string.app_name))
+        applyInsets()
+        ViewCompat.setAccessibilityHeading(binding.oobeTitle, true)
         initTipsItems()
         initToSView()
         initFooterButton()
         collectState(viewModel.tosAcceptance) { renderTosAcceptance(it) }
         collectState(viewModel.tosAcceptance, minActiveState = RESUMED) { if (it == TosAcceptance.Accepted) onTosAccepted() }
+    }
+
+    private fun applyInsets() {
+        if (window.decorView.fitsSystemWindows) return
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, windowInsets ->
+            val insets = windowInsets.getInsets(systemBars() or displayCutout())
+            root.updatePadding(insets.left, insets.top, insets.right, insets.bottom)
+            windowInsets
+        }
     }
 
     private fun renderTosAcceptance(tosAcceptance: TosAcceptance) {
