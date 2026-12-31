@@ -15,34 +15,97 @@
     limitations under the License.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
     <group
-        android:name="squircle"
-        android:pivotX="6.8"
-        android:pivotY="6.8"
-        android:scaleX="0.12"
-        android:scaleY="0.12">
-
+        android:scaleX="0.54"
+        android:scaleY="0.54"
+        android:translateX="27"
+        android:translateY="27">
         <path
             android:fillColor="@color/primary_color_themed"
-            android:pathData="M99,50C99,6.935,77.063,1,50,1 C22.935,1,1,6.935,1,50c0,43.063,21.935,49,49,49C77.063,99,99,93.063,99,50z" />
-
+            android:pathData="M99,50C99,6.935,77.063,1,50,1C22.935,1,1,6.935,1,50c0,43.063,21.935,49,49,49C77.063,99,99,93.063,99,50z" />
     </group>
-
     <group
-        android:name="foreground"
-        android:pivotX="12"
-        android:pivotY="12"
-        android:scaleX="0.4"
-        android:scaleY="0.4">
-
-        <path
-            android:fillColor="#ffffff"
-            android:pathData="M 10.317 10.411999999999999 L 10.317 5.297000000000001 L 13.683 5.297000000000001 L 13.683 10.411999999999999 L 15.329999999999998 13.299 L 8.67 13.299 L 10.317 10.411999999999999 Z M 4.631 17.355 C 4.313000000000001 18.011 4.353999999999999 18.77 4.741 19.389 C 5.128 20.006 5.7940000000000005 20.375 6.522 20.375 L 17.478 20.375 C 18.207 20.375 18.873 20.006 19.259 19.389 C 19.646 18.77 19.687 18.011 19.369 17.355 L 15.183 10.014 L 15.183 5.125 L 15.933 5.125 C 16.347 5.125 16.683 4.789 16.683 4.375 C 16.683 3.9610000000000003 16.347 3.625 15.933 3.625 L 8.066 3.625 C 7.651999999999999 3.625 7.316000000000001 3.9610000000000003 7.316000000000001 4.375 C 7.316000000000001 4.789 7.651999999999999 5.125 8.066 5.125 L 8.817 5.125 L 8.817 10.014 L 4.654999999999999 17.311 L 4.631 17.355 Z " />
+        android:scaleX="0.735"
+        android:scaleY="0.735"
+        android:translateX="14.31"
+        android:translateY="14.31">
+        <group
+            android:scaleX="2.75"
+            android:scaleY="2.75"
+            android:translateX="21"
+            android:translateY="19.9">
+            <group
+                android:name="flask"
+                android:pivotX="12"
+                android:pivotY="20.4">
+                <path
+                    android:name="liquid"
+                    android:fillColor="#FFFFFFFF"
+                    android:fillAlpha="0.45"
+                    android:pathData="M7.475,13.7C10.461,13.2 13.539,14.2 16.525,13.7L18.65,17.3C19.45,18.66 18.48,20.4 16.9,20.4L7.1,20.4C5.52,20.4 4.55,18.66 5.35,17.3Z" />
+                <path
+                    android:name="scale0"
+                    android:pathData="M14.922,12L13.622,12"
+                    android:strokeWidth="0.8"
+                    android:strokeColor="#FFFFFFFF"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:strokeAlpha="0.75" />
+                <path
+                    android:name="scale1"
+                    android:pathData="M16.338,14.4L14.638,14.4"
+                    android:strokeWidth="0.8"
+                    android:strokeColor="#FFFFFFFF"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:strokeAlpha="0.75" />
+                <path
+                    android:name="scale2"
+                    android:pathData="M17.755,16.8L16.455,16.8"
+                    android:strokeWidth="0.8"
+                    android:strokeColor="#FFFFFFFF"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round"
+                    android:strokeAlpha="0.75" />
+                <group
+                    android:name="bubble0"
+                    android:pivotX="10.1"
+                    android:pivotY="17.3">
+                    <path
+                        android:name="bubbleDot0"
+                        android:fillColor="#FFFFFFFF"
+                        android:pathData="M8.95,17.3A1.15,1.15 0 1 1 11.25,17.3A1.15,1.15 0 1 1 8.95,17.3Z" />
+                </group>
+                <group
+                    android:name="bubble1"
+                    android:pivotX="12.9"
+                    android:pivotY="15.7">
+                    <path
+                        android:name="bubbleDot1"
+                        android:fillColor="#FFFFFFFF"
+                        android:pathData="M12.1,15.7A0.8,0.8 0 1 1 13.7,15.7A0.8,0.8 0 1 1 12.1,15.7Z" />
+                </group>
+                <group
+                    android:name="bubble2"
+                    android:pivotX="11.6"
+                    android:pivotY="11.9">
+                    <path
+                        android:name="bubbleDot2"
+                        android:fillColor="#FFFFFFFF"
+                        android:pathData="M10.95,11.9A0.65,0.65 0 1 1 12.25,11.9A0.65,0.65 0 1 1 10.95,11.9Z" />
+                </group>
+                <path
+                    android:name="glass"
+                    android:pathData="M9.6,4.9L9.6,10.1L5.35,17.3A2.05,2.05 0 0 0 7.1,20.4L16.9,20.4A2.05,2.05 0 0 0 18.65,17.3L14.4,10.1L14.4,4.9M8.3,4.4L15.7,4.4"
+                    android:strokeWidth="1.75"
+                    android:strokeColor="#FFFFFFFF"
+                    android:strokeLineCap="round"
+                    android:strokeLineJoin="round" />
+            </group>
+        </group>
     </group>
-
 </vector>
