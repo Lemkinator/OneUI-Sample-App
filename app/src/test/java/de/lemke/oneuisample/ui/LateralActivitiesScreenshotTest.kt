@@ -27,11 +27,13 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.airbnb.lottie.LottieAnimationView
+import com.airbnb.lottie.LottieCompositionFactory
 import com.github.takahirom.roborazzi.captureRoboImage
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.lemke.oneuisample.HiltTestRule
 import de.lemke.oneuisample.R
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,6 +51,12 @@ class LateralActivitiesScreenshotTest {
     val hiltRule = HiltTestRule(this)
 
     private val context get() = ApplicationProvider.getApplicationContext<HiltTestApplication>()
+
+    // setAnimation() parses an asset on a background thread unless its composition is already cached.
+    @Before
+    fun cacheLottieAssets() {
+        listOf("good_face.json", "sad_face.json").forEach { checkNotNull(LottieCompositionFactory.fromAssetSync(context, it).value) }
+    }
 
     private inline fun <reified T : Activity> captureScreenshot(
         fileName: String,
