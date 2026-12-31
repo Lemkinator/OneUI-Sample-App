@@ -40,6 +40,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import de.lemke.oneuisample.R
 import de.lemke.oneuisample.databinding.ActivityOobeBinding
 import de.lemke.oneuisample.ui.util.collectState
+import de.lemke.oneuisample.ui.util.toSquircleBitmap
 import dev.oneuiproject.oneui.widget.OnboardingTipsItemView
 
 @AndroidEntryPoint
@@ -52,7 +53,7 @@ class OOBEActivity : AppCompatActivity() {
         binding = ActivityOobeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applyInsets()
-        ViewCompat.setAccessibilityHeading(binding.oobeTitle, true)
+        initHeader()
         initTipsItems()
         initToSView()
         initFooterButton()
@@ -67,6 +68,12 @@ class OOBEActivity : AppCompatActivity() {
             root.updatePadding(insets.left, insets.top, insets.right, insets.bottom)
             windowInsets
         }
+    }
+
+    private fun initHeader() {
+        val iconSize = resources.getDimensionPixelSize(R.dimen.oobe_icon_size)
+        binding.oobeIcon.setImageBitmap(applicationInfo.loadIcon(packageManager).toSquircleBitmap(iconSize))
+        ViewCompat.setAccessibilityHeading(binding.oobeTitle, true)
     }
 
     private fun renderTosAcceptance(tosAcceptance: TosAcceptance) {

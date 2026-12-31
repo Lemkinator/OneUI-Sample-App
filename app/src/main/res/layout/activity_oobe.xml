@@ -37,8 +37,7 @@
                 android:layout_width="@dimen/oobe_icon_size"
                 android:layout_height="@dimen/oobe_icon_size"
                 android:layout_gravity="center_horizontal"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_launcher" />
+                android:importantForAccessibility="no" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/oobeTitle"
