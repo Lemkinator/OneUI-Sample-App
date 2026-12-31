@@ -186,6 +186,7 @@ jobs:
           free -m
           df -h /
       - name: Run instrumented tests (GMD)
+        timeout-minutes: 16
         run: |
           set -o pipefail
           chmod +x ./gradlew
