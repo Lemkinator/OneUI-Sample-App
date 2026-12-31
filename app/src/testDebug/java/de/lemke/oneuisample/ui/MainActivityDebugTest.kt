@@ -15,11 +15,9 @@
  */
 package de.lemke.oneuisample.ui
 
-import android.annotation.SuppressLint
-import android.app.Application
-import android.content.Intent
+import android.app.Activity
 import android.os.Looper
-import androidx.appcompat.view.menu.MenuItemImpl
+import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -29,10 +27,10 @@ import de.lemke.oneuisample.HiltTestRule
 import de.lemke.oneuisample.R
 import de.lemke.oneuisample.bypassOobe
 import de.lemke.oneuisample.data.UserSettings
-import dev.oneuiproject.oneui.navigation.widget.DrawerNavigationView
-import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import javax.inject.Inject
+import leakcanary.AppWatcher
+import leakcanary.LeakCanary
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -40,6 +38,8 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+private const val CLICK_INTERVAL_MS = 600L
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -58,16 +58,35 @@ class MainActivityDebugTest {
         userSettings.bypassOobe()
     }
 
-    @SuppressLint("RestrictedApi")
-    @Test
-    fun drawerShowsLeaksItem() {
-        val context = ApplicationProvider.getApplicationContext<Application>()
-        ActivityScenario.launch<MainActivity>(Intent(context, MainActivity::class.java)).use { scenario ->
+    private fun launch(block: (MainActivity) -> Unit) {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             shadowOf(Looper.getMainLooper()).idle()
-            scenario.onActivity { activity ->
-                val item = activity.findViewById<DrawerNavigationView>(R.id.navigationView).findMenuItem(R.id.leaks_dest)
-                (item.shouldNotBeNull() as MenuItemImpl).isVisible shouldBe true
-            }
+            // Robolectric's elapsedRealtime() starts below the 600 ms click interval.
+            SystemClock.sleep(CLICK_INTERVAL_MS + 1)
+            scenario.onActivity(block)
+        }
+    }
+
+    @Test
+    fun moreEndsWithLeaksItem() =
+        launch { activity ->
+            activity.touchMore().titles.last() shouldBe "Memory leaks"
+        }
+
+    @Test
+    @Config(qualifiers = "sw600dp-w600dp-h1024dp")
+    fun drawerShowsLeaksItem() =
+        launch { activity ->
+            activity.drawerItem(R.id.leaks_dest).isVisible shouldBe true
+        }
+
+    @Test
+    fun leaksItemOpensLeakCanary() {
+        // Robolectric skips LeakCanary's auto-install ContentProvider under HiltTestApplication.
+        if (!AppWatcher.isInstalled) AppWatcher.manualInstall(ApplicationProvider.getApplicationContext())
+        launch { activity ->
+            activity.tapEntry(R.id.leaks_dest)
+            shadowOf(activity as Activity).nextStartedActivity?.component shouldBe LeakCanary.newLeakDisplayActivityIntent().component
         }
     }
 }

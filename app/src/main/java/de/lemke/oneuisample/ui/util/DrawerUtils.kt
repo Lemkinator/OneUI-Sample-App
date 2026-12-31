@@ -16,13 +16,14 @@
 package de.lemke.oneuisample.ui.util
 
 import android.os.SystemClock
+import android.view.MenuItem
 import androidx.appcompat.content.res.AppCompatResources
-import com.google.android.material.navigation.NavigationView
 import de.lemke.oneuisample.ui.AboutActivity
 import dev.oneuiproject.oneui.layout.NavDrawerLayout
-import dev.oneuiproject.oneui.navigation.widget.DrawerNavigationView
 import dev.oneuiproject.oneui.widget.AdaptiveCoordinatorLayout.Companion.ZERO_SIDE_INSET_STRATEGY
 import dev.oneuiproject.oneui.R as iconsR
+
+private const val SINGLE_CLICK_INTERVAL_MS = 600L
 
 /** Sets up the drawer header button with an info icon navigating to [AboutActivity] and configures the nav rail. */
 fun NavDrawerLayout.setupHeaderAndNavRail(aboutApp: String) {
@@ -33,16 +34,35 @@ fun NavDrawerLayout.setupHeaderAndNavRail(aboutApp: String) {
     closeNavRailOnBack = true
 }
 
-/** Wraps [listener] to ignore repeated clicks within [interval] milliseconds, preventing double-navigation. */
-fun DrawerNavigationView.onNavigationSingleClick(
-    interval: Long = 600,
-    listener: NavigationView.OnNavigationItemSelectedListener,
-) {
+/**
+ * Gives a large screen the drawer with its rail and a phone no drawer, where a menu holds the entries instead.
+ * While search or action mode is active, the rail stays closed.
+ * @return [NavDrawerLayout.isLargeScreenMode], so that the page shows its menu by the same value.
+ */
+fun NavDrawerLayout.setupAdaptiveNavigation(): Boolean {
+    lockNavRailOnSearchMode = true
+    lockNavRailOnActionMode = true
+    if (isLargeScreenMode) {
+        setDrawerEnabled(true)
+    } else {
+        post {
+            setDrawerOpen(false, animate = false)
+            setDrawerEnabled(false)
+        }
+    }
+    return isLargeScreenMode
+}
+
+/** Wraps [listener] to ignore a selection right after the last one, preventing double-navigation. */
+fun singleClick(listener: (MenuItem) -> Boolean): (MenuItem) -> Boolean {
     var lastClick = 0L
-    setNavigationItemSelectedListener { item ->
+    return { item ->
         val currentTime = SystemClock.elapsedRealtime()
-        if (currentTime - lastClick < interval) return@setNavigationItemSelectedListener false
-        lastClick = currentTime
-        listener.onNavigationItemSelected(item)
+        if (currentTime - lastClick < SINGLE_CLICK_INTERVAL_MS) {
+            false
+        } else {
+            lastClick = currentTime
+            listener(item)
+        }
     }
 }

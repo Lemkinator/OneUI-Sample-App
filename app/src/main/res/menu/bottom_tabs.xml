@@ -41,4 +41,40 @@
         android:icon="@drawable/ic_oui_all_apps"
         android:title="@string/app_picker" />
 
+    <item
+        android:id="@+id/popup_menu"
+        android:icon="@drawable/ic_oui_popup_player"
+        android:title="@string/popup_menu" />
+
+    <item
+        android:id="@+id/bottom_sheet_dest"
+        android:icon="@drawable/ic_oui_navigationbar"
+        android:title="@string/bottom_sheet" />
+
+    <item
+        android:id="@+id/oobe_dest"
+        android:icon="@drawable/ic_oui_device_outline"
+        android:title="@string/oobe" />
+
+    <item
+        android:id="@+id/settings_dest"
+        android:icon="@drawable/ic_oui_settings_outline"
+        android:title="@string/settings" />
+
+    <item
+        android:id="@+id/about_app_dest"
+        android:icon="@drawable/ic_oui_info_outline"
+        android:title="@string/about_app" />
+
+    <item
+        android:id="@+id/about_custom_dest"
+        android:icon="@drawable/ic_oui_labs_outline"
+        android:title="@string/about_custom" />
+
+    <item
+        android:id="@+id/leaks_dest"
+        android:icon="@drawable/ic_oui_tool_outline"
+        android:title="@string/memory_leaks"
+        android:visible="@bool/leaks_menu_visible" />
+
 </menu>

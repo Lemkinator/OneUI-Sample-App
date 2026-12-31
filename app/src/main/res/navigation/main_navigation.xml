@@ -38,12 +38,4 @@
         android:label="@string/icons"
         tools:layout="@layout/fragment_tab_icons" />
 
-    <activity
-        android:id="@+id/seek_bar_dest"
-        android:name="de.lemke.oneuisample.ui.SeekBarActivity" />
-
-    <activity
-        android:id="@+id/app_picker_dest"
-        android:name="de.lemke.oneuisample.ui.AppPickerActivity" />
-
 </navigation>
