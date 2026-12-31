@@ -36,7 +36,7 @@ short timeout; it takes ~9-10 minutes:
 
 ```powershell
 ./gradlew :app:generateBaselineProfile `
-  -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
+  -Pandroid.testoptions.manageddevices.emulator.gpu=swangle
 ```
 
 Run macrobenchmarks manually on a **connected physical device**, never the GMD (the library flags an
