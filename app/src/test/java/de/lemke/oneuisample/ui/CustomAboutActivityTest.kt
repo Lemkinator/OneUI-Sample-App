@@ -209,12 +209,26 @@ class CustomAboutActivityTest {
     }
 
     @Test
+    @Config(qualifiers = "land")
+    fun configurationChanged_landscapeWithCollapsedBar_keepsBackCallbackInactive() {
+        withController { controller ->
+            val activity = controller.get()
+            activity.appBar().seslIsCollapsed() shouldBe true
+            controller.changeConfiguration()
+            activity.backCallbackActive shouldBe false
+        }
+    }
+
+    @Test
     fun multiWindow_collapsedBar_deactivatesBackCallback() {
         withController { controller ->
             val activity = controller.get()
             activity.collapseAppBar()
             activity.backCallbackActive shouldBe true
             (shadowOf(activity as Activity) as ShadowActivity).setInMultiWindowMode(true)
+            controller.changeConfiguration()
+            activity.backCallbackActive shouldBe false
+            activity.appBar().seslIsCollapsed() shouldBe true
             controller.changeConfiguration()
             activity.backCallbackActive shouldBe false
         }
