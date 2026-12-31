@@ -35,8 +35,6 @@ This is a sample app for the <a href="https://github.com/tribalfs/oneui-design">
 <a href="https://github.com/Lemkinator/OneUI-Sample-App/releases/latest/download/app-release.apk">Download SampleAPK</a>
 </h3>
 
-If you have v1.0.1 installed, uninstall it once before you install a newer version: the signing key changed.
-
 <br><br>
 
 ## Stats
