@@ -85,6 +85,19 @@ class SettingsActivityTest {
     }
 
     @Test
+    fun pausedBeforeTheListIsReady_leavesTheListPaddingAlone() {
+        launch {
+            fun limitTo(state: Lifecycle.State) = parentFragmentManager.beginTransaction().setMaxLifecycle(this, state).commitNow()
+            limitTo(Lifecycle.State.STARTED)
+            listView.setPadding(0, 0, 0, 0)
+            limitTo(Lifecycle.State.RESUMED)
+            limitTo(Lifecycle.State.STARTED)
+            shadowOf(Looper.getMainLooper()).idle()
+            listView.paddingBottom shouldBe 0
+        }
+    }
+
+    @Test
     fun tosPref_click_showsTermsOfServiceDialog() {
         launch {
             findPreference<PreferenceScreen>("tos")!!.performClick()

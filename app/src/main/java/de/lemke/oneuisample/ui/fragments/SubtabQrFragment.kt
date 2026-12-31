@@ -17,33 +17,28 @@ package de.lemke.oneuisample.ui.fragments
 
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
-import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.MenuProvider
-import androidx.fragment.app.Fragment
+import androidx.core.widget.SeslScrollable
 import androidx.lifecycle.Lifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import de.lemke.oneuisample.R
-import de.lemke.oneuisample.databinding.FragmentTabDesignSubtabQrBinding.inflate
+import de.lemke.oneuisample.databinding.FragmentTabDesignSubtabQrBinding
+import de.lemke.oneuisample.ui.util.autoCleared
 import de.lemke.oneuisample.ui.util.shareText
 import de.lemke.oneuisample.ui.util.suggestiveSnackBar
+import dev.oneuiproject.oneui.app.AbsFloatingScrollFragment
 import dev.oneuiproject.oneui.qr.app.QrScanConfig
 import dev.oneuiproject.oneui.qr.app.QrScanContract
 
 @AndroidEntryPoint
-class SubtabQrFragment : Fragment() {
+class SubtabQrFragment : AbsFloatingScrollFragment(R.layout.fragment_tab_design_subtab_qr) {
+    private val binding by autoCleared { FragmentTabDesignSubtabQrBinding.bind(requireView()) }
     private val qrScanLauncher = registerForActivityResult(QrScanContract()) { result -> onQrScanResult(result) }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View = inflate(inflater, container, false).root
 
     override fun onViewCreated(
         view: View,
@@ -52,6 +47,10 @@ class SubtabQrFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupMenuProvider()
     }
+
+    override fun getScrollingView(): SeslScrollable = binding.root
+
+    override fun autoApplyBottomPadding(): Boolean = true
 
     private fun setupMenuProvider() =
         requireActivity().addMenuProvider(

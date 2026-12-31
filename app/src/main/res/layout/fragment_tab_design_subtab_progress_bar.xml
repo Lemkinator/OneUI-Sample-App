@@ -21,10 +21,14 @@
     android:layout_height="match_parent">
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/progressScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
         android:fillViewport="true"
         android:overScrollMode="always"
+        android:paddingTop="@dimen/design_subtabs_height"
+        android:paddingBottom="@dimen/floating_action_bar_clearance"
         android:scrollbars="vertical">
 
         <LinearLayout
@@ -181,7 +185,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:layout_marginHorizontal="10dp"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="@dimen/floating_margin"
         app:button1Icon="@drawable/ic_oui_arrow_up"
         app:button1Label="Action #1"
         app:button2Icon="@drawable/ic_oui_arrow_down"

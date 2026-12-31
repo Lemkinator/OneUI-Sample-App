@@ -20,79 +20,73 @@
     android:layout_height="match_parent"
     android:transitionGroup="true">
 
-    <dev.oneuiproject.oneui.widget.RoundedFrameLayout
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefreshLayout"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-            android:id="@+id/swipeRefreshLayout"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent">
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/iconList"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="?android:colorBackground"
-                android:paddingHorizontal="10dp"
-                android:scrollbarStyle="outsideOverlay" />
-
-        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-
-        <dev.oneuiproject.oneui.widget.AutoHideIndexScrollView
-            android:id="@+id/iconIndexScroll"
+        <dev.oneuiproject.oneui.widget.RoundedRecyclerView
+            android:id="@+id/iconList"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginHorizontal="10dp"
-            android:layout_marginBottom="78dp" />
+            android:background="?android:colorBackground"
+            android:paddingHorizontal="10dp"
+            android:scrollbarStyle="outsideOverlay" />
 
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/noEntryScrollView"
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <dev.oneuiproject.oneui.widget.AutoHideIndexScrollView
+        android:id="@+id/iconIndexScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="10dp"
+        android:layout_marginBottom="@dimen/floating_margin" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/noEntryScrollView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <LinearLayout
+            android:id="@+id/noEntryView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:visibility="gone"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="vertical">
 
-            <LinearLayout
-                android:id="@+id/noEntryView"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/noEntryLottie"
+                android:layout_width="74dp"
+                android:layout_height="74dp"
                 android:layout_gravity="center"
-                android:gravity="center"
-                android:orientation="vertical">
+                android:layout_margin="10dp"
+                app:lottie_autoPlay="false"
+                app:lottie_fileName="sad_face.json"
+                app:lottie_loop="false" />
 
-                <com.airbnb.lottie.LottieAnimationView
-                    android:id="@+id/noEntryLottie"
-                    android:layout_width="74dp"
-                    android:layout_height="74dp"
-                    android:layout_gravity="center"
-                    android:layout_margin="10dp"
-                    app:lottie_autoPlay="false"
-                    app:lottie_fileName="sad_face.json"
-                    app:lottie_loop="false" />
+            <androidx.appcompat.widget.AppCompatTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="10dp"
+                android:text="@string/no_results_found"
+                android:textColor="@color/primary_text_icon_color_themed"
+                android:textSize="17sp" />
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="10dp"
-                    android:text="@string/no_results_found"
-                    android:textColor="@color/primary_text_icon_color_themed"
-                    android:textSize="17sp" />
+        </LinearLayout>
 
-            </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
-        </androidx.core.widget.NestedScrollView>
-
-        <dev.oneuiproject.oneui.widget.ScrollAwareFloatingActionButton
-            android:id="@+id/fabIcons"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end|bottom"
-            android:layout_margin="24dp"
-            android:src="@drawable/ic_oui_info_outline"
-            app:fabSize="normal"
-            app:layout_behavior="@null" />
-
-    </dev.oneuiproject.oneui.widget.RoundedFrameLayout>
+    <dev.oneuiproject.oneui.widget.ScrollAwareFloatingActionButton
+        android:id="@+id/fabIcons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|bottom"
+        android:layout_margin="24dp"
+        android:src="@drawable/ic_oui_info_outline"
+        app:fabSize="normal"
+        app:layout_behavior="@null" />
 
 </FrameLayout>

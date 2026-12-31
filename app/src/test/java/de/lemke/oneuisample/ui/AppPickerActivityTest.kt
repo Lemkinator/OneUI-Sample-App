@@ -71,6 +71,7 @@ private fun View.findSearchView(): SearchView? =
 
 private const val OUT_OF_RANGE_TYPE = 999
 private const val NO_MATCH_QUERY = "zzzzzz-no-app-matches"
+private const val SELECT_LIST_HEADER_AND_FOOTER = 2
 private const val ICON_SIZE_PX = 24
 private const val ALPHA_SHIFT = 24
 private const val OPAQUE_ALPHA = 0xFF
@@ -379,7 +380,7 @@ class AppPickerActivityTest {
             toggleLayoutMode()
             search(NO_MATCH_QUERY)
             findViewById<View>(R.id.appPickerSelectLayout).isVisible shouldBe true
-            selectLayoutList().adapter.shouldNotBeNull().itemCount shouldBe 0
+            selectLayoutList().adapter.shouldNotBeNull().itemCount shouldBe SELECT_LIST_HEADER_AND_FOOTER
             noEntry().isVisible shouldBe false
         }
     }
@@ -390,7 +391,7 @@ class AppPickerActivityTest {
             toggleLayoutMode()
             search("OneUI")
             findViewById<View>(R.id.appPickerSelectLayout).isVisible shouldBe true
-            selectLayoutList().adapter.shouldNotBeNull().itemCount shouldBe 1
+            selectLayoutList().adapter.shouldNotBeNull().itemCount shouldBe SELECT_LIST_HEADER_AND_FOOTER + 1
             selectLayoutList().appDataList.filterIsInstance<AppInfoData>().map { it.packageName } shouldBe
                 listOf("de.lemke.oneuisample.debug")
         }
@@ -523,7 +524,7 @@ class AppPickerActivityTest {
             shadowOf(Looper.getMainLooper()).idle()
             scenario.onActivity {
                 it.toggleLayoutMode()
-                it.itemView(it.selectLayoutList(), 0).performClick()
+                it.itemView(it.selectLayoutList(), 1).performClick()
             }
             shadowOf(Looper.getMainLooper()).idle()
             val loads = io.dispatchCount

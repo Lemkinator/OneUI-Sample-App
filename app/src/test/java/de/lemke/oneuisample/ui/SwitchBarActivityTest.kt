@@ -17,6 +17,7 @@ package de.lemke.oneuisample.ui
 
 import android.content.Intent
 import android.os.Looper
+import androidx.appcompat.widget.SeslSwitchBar
 import androidx.appcompat.widget.SwitchCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -24,6 +25,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.lemke.oneuisample.HiltTestRule
+import de.lemke.oneuisample.R
 import de.lemke.oneuisample.data.UserSettings
 import io.kotest.matchers.shouldBe
 import javax.inject.Inject
@@ -76,6 +78,17 @@ class SwitchBarActivityTest {
         userSettings.sampleSwitchBar = true
         launch {
             onSwitchChanged(SwitchCompat(this), false)
+        }
+        userSettings.sampleSwitchBar shouldBe false
+    }
+
+    @Test
+    fun switchBar_showsTheStoredValueAndStoresATap() {
+        userSettings.sampleSwitchBar = true
+        launch {
+            val switchBar = findViewById<SeslSwitchBar>(R.id.switchBar)
+            switchBar.isChecked shouldBe true
+            switchBar.isChecked = false
         }
         userSettings.sampleSwitchBar shouldBe false
     }

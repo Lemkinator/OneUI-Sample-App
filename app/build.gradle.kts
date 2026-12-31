@@ -159,6 +159,7 @@ dependencies {
     implementation(libs.core.splashscreen)
     implementation(libs.coroutines.core)
     runtimeOnly(libs.coroutines.android)
+    runtimeOnly(libs.bundles.qr.scanner)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 

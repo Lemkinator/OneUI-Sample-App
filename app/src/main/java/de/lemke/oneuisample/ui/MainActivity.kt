@@ -21,12 +21,9 @@ import android.os.Bundle
 import android.view.MenuItem
 import androidx.annotation.VisibleForTesting
 import androidx.annotation.VisibleForTesting.Companion.PRIVATE
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.google.android.material.appbar.model.ButtonModel
-import com.google.android.material.appbar.model.SuggestAppBarModel
-import com.google.android.material.appbar.model.view.SuggestAppBarView
+import androidx.core.widget.SeslScrollable
 import dagger.hilt.android.AndroidEntryPoint
 import de.lemke.oneuisample.BuildConfig.FIRST_RUN_SKIPPABLE
 import de.lemke.oneuisample.BuildConfig.VERSION_CODE
@@ -41,11 +38,15 @@ import de.lemke.oneuisample.ui.util.onboardIfNeeded
 import de.lemke.oneuisample.ui.util.popOverOrStartActivity
 import de.lemke.oneuisample.ui.util.setupHeaderAndNavRail
 import de.lemke.oneuisample.ui.util.suggestiveSnackBar
+import dev.oneuiproject.oneui.app.AbsFloatingScrollActivity
+import dev.oneuiproject.oneui.layout.ToolbarLayout
+import dev.oneuiproject.oneui.layout.suggestion.ButtonData
+import dev.oneuiproject.oneui.layout.suggestion.SuggestAppBarData
 import dev.oneuiproject.oneui.navigation.setupNavigation
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity() {
+class MainActivity : AbsFloatingScrollActivity() {
     private lateinit var binding: ActivityMainBinding
 
     @Inject
@@ -60,6 +61,11 @@ class MainActivity : AppCompatActivity() {
         initDrawer()
     }
 
+    override fun getLayout(): ToolbarLayout = binding.drawerLayout
+
+    /** Null, because each tab brings its own list. */
+    override fun getScrollingView(): SeslScrollable? = null
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == ACTION_SEARCH) binding.drawerLayout.setSearchQueryFromIntent(intent)
@@ -73,7 +79,7 @@ class MainActivity : AppCompatActivity() {
     private fun initDrawer() {
         binding.drawerLayout.apply {
             setupHeaderAndNavRail(getString(R.string.about_app))
-            setAppBarSuggestView(createSuggestAppBarModel())
+            setAppBarSuggestion(listOf(createSuggestion()), this@MainActivity)
             setupNavigation(binding.bottomTab, binding.navigationHost.getFragment())
         }
         binding.navigationView.onNavigationSingleClick { item -> onNavigationItemSelected(item) }
@@ -119,21 +125,11 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    private fun createSuggestAppBarModel(): SuggestAppBarModel<SuggestAppBarView> =
-        SuggestAppBarModel
-            .Builder(this)
-            .apply {
-                setTitle(getString(R.string.suggestion_title))
-                setCloseClickListener { _, _ -> binding.drawerLayout.setAppBarSuggestView(null) }
-                setButtons(
-                    arrayListOf(
-                        ButtonModel(
-                            text = getString(R.string.action_button),
-                            clickListener = { _, _ -> onSuggestActionButtonClicked() },
-                        ),
-                    ),
-                )
-            }.build()
+    private fun createSuggestion() =
+        SuggestAppBarData(
+            title = getString(R.string.suggestion_title),
+            buttons = listOf(ButtonData(getString(R.string.action_button)) { _, _ -> onSuggestActionButtonClicked() }),
+        )
 
     private fun onSuggestActionButtonClicked() {
         suggestiveSnackBar(getString(R.string.action_button_clicked))

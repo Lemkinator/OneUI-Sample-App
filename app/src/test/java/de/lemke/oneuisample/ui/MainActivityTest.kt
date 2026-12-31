@@ -20,6 +20,8 @@ import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.content.Intent.ACTION_SEARCH
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Looper
 import android.os.SystemClock
 import android.view.View
@@ -57,6 +59,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import java.time.Duration
 import javax.inject.Inject
 import org.junit.After
 import org.junit.Before
@@ -74,6 +77,8 @@ import com.google.android.material.R as MaterialR
 private const val TABLET = "sw600dp-w600dp-h1024dp"
 private const val DRAWER_CLICK_INTERVAL_MS = 600L
 private const val UNKNOWN_ITEM_ID = -54321
+private const val DRAWER_SLIDE_FRAMES = 60
+private const val FRAME_MS = 16L
 
 @HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
@@ -392,19 +397,31 @@ class MainActivityTest {
         }
     }
 
+    // The drawer moves one step each time it is drawn, and Robolectric draws only on request.
+    private fun View.drawFrames(count: Int) {
+        val canvas = Canvas(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888))
+        repeat(count) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(FRAME_MS))
+            draw(canvas)
+        }
+    }
+
     @Test
     fun popupItem_drawerClosed_opensDrawer() {
         launch {
             onActivity { activity -> activity.select(R.id.popup_menu) shouldBe true }
-            shadowOf(Looper.getMainLooper()).runToEndOfTasks()
-            onActivity { activity -> activity.findViewById<NavDrawerLayout>(R.id.drawerLayout).isOpen() shouldBe true }
+            onActivity { activity ->
+                val drawer = activity.findViewById<NavDrawerLayout>(R.id.drawerLayout)
+                drawer.drawFrames(DRAWER_SLIDE_FRAMES)
+                drawer.isOpen() shouldBe true
+            }
         }
     }
 
     @Test
     fun popupItem_drawerOpen_showsPopupMenu() {
         launch {
-            onActivity { activity -> activity.findViewById<NavDrawerLayout>(R.id.drawerLayout).setDrawerOpen(true) }
+            onActivity { activity -> activity.findViewById<NavDrawerLayout>(R.id.drawerLayout).setDrawerOpen(true, animate = false) }
             shadowOf(Looper.getMainLooper()).runToEndOfTasks()
             onActivity { activity ->
                 activity.select(R.id.popup_menu) shouldBe true
@@ -417,7 +434,7 @@ class MainActivityTest {
     @Test
     fun popupMenuEntry_click_setsTitleAndShowsSnackbar() {
         launch {
-            onActivity { activity -> activity.findViewById<NavDrawerLayout>(R.id.drawerLayout).setDrawerOpen(true) }
+            onActivity { activity -> activity.findViewById<NavDrawerLayout>(R.id.drawerLayout).setDrawerOpen(true, animate = false) }
             shadowOf(Looper.getMainLooper()).runToEndOfTasks()
             onActivity { activity -> activity.select(R.id.popup_menu) }
             shadowOf(Looper.getMainLooper()).idle()

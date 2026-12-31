@@ -19,42 +19,56 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     app:showNavButtonAsBack="true"
-    app:showSwitchBar="true"
     app:title="SwitchBarActivity">
 
-    <androidx.core.widget.NestedScrollView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:id="@+id/switch_bar_example"
+        <androidx.appcompat.widget.SeslSwitchBar
+            android:id="@+id/switchBar"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="10dp" />
 
-            <com.airbnb.lottie.LottieAnimationView
-                android:id="@+id/lottie"
-                android:layout_width="74dp"
-                android:layout_height="74dp"
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/switchBarScrollView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:id="@+id/switch_bar_example"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:layout_gravity="center"
-                android:layout_margin="10dp"
-                app:lottie_autoPlay="false"
-                app:lottie_fileName="good_face.json"
-                app:lottie_loop="false" />
+                android:gravity="center"
+                android:orientation="vertical">
 
-            <androidx.appcompat.widget.AppCompatTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_margin="10dp"
-                android:text="@string/switch_bar_example"
-                android:textColor="@color/primary_text_icon_color_themed"
-                android:textSize="17sp" />
+                <com.airbnb.lottie.LottieAnimationView
+                    android:id="@+id/lottie"
+                    android:layout_width="74dp"
+                    android:layout_height="74dp"
+                    android:layout_gravity="center"
+                    android:layout_margin="10dp"
+                    app:lottie_autoPlay="false"
+                    app:lottie_fileName="good_face.json"
+                    app:lottie_loop="false" />
 
-        </LinearLayout>
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="10dp"
+                    android:text="@string/switch_bar_example"
+                    android:textColor="@color/primary_text_icon_color_themed"
+                    android:textSize="17sp" />
 
-    </androidx.core.widget.NestedScrollView>
+            </LinearLayout>
+
+        </androidx.core.widget.NestedScrollView>
+
+    </LinearLayout>
 
 </dev.oneuiproject.oneui.layout.ToolbarLayout>

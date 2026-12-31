@@ -21,16 +21,15 @@ import com.google.android.material.navigation.NavigationView
 import de.lemke.oneuisample.ui.AboutActivity
 import dev.oneuiproject.oneui.layout.NavDrawerLayout
 import dev.oneuiproject.oneui.navigation.widget.DrawerNavigationView
+import dev.oneuiproject.oneui.widget.AdaptiveCoordinatorLayout.Companion.ZERO_SIDE_INSET_STRATEGY
 import dev.oneuiproject.oneui.R as iconsR
-
-private const val NAV_RAIL_MIN_SIDE_MARGIN_DP = 14
 
 /** Sets up the drawer header button with an info icon navigating to [AboutActivity] and configures the nav rail. */
 fun NavDrawerLayout.setupHeaderAndNavRail(aboutApp: String) {
     setHeaderButtonIcon(AppCompatResources.getDrawable(context, iconsR.drawable.ic_oui_info_outline))
     setHeaderButtonTooltip(aboutApp)
     setHeaderButtonOnClickListener { it.popOverOrStartActivity(AboutActivity::class.java) }
-    setNavRailContentMinSideMargin(NAV_RAIL_MIN_SIDE_MARGIN_DP)
+    setSideInsetStrategy(ZERO_SIDE_INSET_STRATEGY)
     closeNavRailOnBack = true
 }
 

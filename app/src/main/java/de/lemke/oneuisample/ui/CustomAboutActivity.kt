@@ -22,15 +22,14 @@ import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.res.Configuration
 import android.content.res.Configuration.ORIENTATION_LANDSCAPE
 import android.net.Uri
-import android.os.Build.VERSION.SDK_INT
-import android.os.Build.VERSION_CODES
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
-import android.view.WindowInsets.Type.systemBars
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.animation.PathInterpolatorCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
@@ -44,11 +43,10 @@ import de.lemke.oneuisample.databinding.ActivityCustomAboutBinding
 import de.lemke.oneuisample.ui.util.openURL
 import de.lemke.oneuisample.ui.util.requireSupportActionBar
 import dev.oneuiproject.oneui.ktx.invokeOnBack
-import dev.oneuiproject.oneui.ktx.isInMultiWindowModeCompat
 import dev.oneuiproject.oneui.ktx.semSetToolTipText
 import dev.oneuiproject.oneui.ktx.setEnableRecursive
 import dev.oneuiproject.oneui.utils.DeviceLayoutUtil.isPortrait
-import dev.oneuiproject.oneui.widget.AdaptiveCoordinatorLayout.Companion.MARGIN_PROVIDER_ADP_DEFAULT
+import dev.oneuiproject.oneui.widget.AdaptiveCoordinatorLayout.Companion.DEFAULT_SIDE_INSET_STRATEGY
 import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -65,7 +63,7 @@ class CustomAboutActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding.root.configureAdaptiveMargin(MARGIN_PROVIDER_ADP_DEFAULT, binding.aboutBottomContainer)
+        binding.root.setSideInsetStrategy(DEFAULT_SIDE_INSET_STRATEGY, binding.aboutBottomContainer)
         setContentView(binding.root)
         applyInsetIfNeeded()
         setupToolbar()
@@ -103,10 +101,10 @@ class CustomAboutActivity : AppCompatActivity() {
     }
 
     private fun applyInsetIfNeeded() {
-        if (SDK_INT >= VERSION_CODES.R && !window.decorView.fitsSystemWindows) {
-            binding.root.setOnApplyWindowInsetsListener { _, insets ->
+        if (!window.decorView.fitsSystemWindows) {
+            ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
                 val systemBarsInsets = insets.getInsets(systemBars())
-                binding.root.setPadding(systemBarsInsets.left, systemBarsInsets.top, systemBarsInsets.right, systemBarsInsets.bottom)
+                root.setPadding(systemBarsInsets.left, systemBarsInsets.top, systemBarsInsets.right, systemBarsInsets.bottom)
                 insets
             }
         }
@@ -154,7 +152,7 @@ class CustomAboutActivity : AppCompatActivity() {
 
     @SuppressLint("RestrictedApi")
     private fun refreshAppBar(config: Configuration) {
-        if (config.orientation != ORIENTATION_LANDSCAPE && !isInMultiWindowModeCompat) {
+        if (config.orientation != ORIENTATION_LANDSCAPE && !isInMultiWindowMode) {
             binding.aboutAppBar.apply {
                 seslSetCustomHeightProportion(true, EXPANDED_HEIGHT_PROPORTION)
                 addOnOffsetChangedListener(appBarListener)
@@ -245,7 +243,7 @@ class CustomAboutActivity : AppCompatActivity() {
     }
 
     private fun isCallbackEnabled(): Boolean =
-        binding.aboutAppBar.seslIsCollapsed() && isPortrait(resources.configuration) && !isInMultiWindowModeCompat
+        binding.aboutAppBar.seslIsCollapsed() && isPortrait(resources.configuration) && !isInMultiWindowMode
 
     private fun updateCallbackState(enable: Boolean? = null) {
         if (isBackProgressing) return

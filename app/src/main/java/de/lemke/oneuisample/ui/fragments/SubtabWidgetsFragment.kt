@@ -18,21 +18,19 @@ package de.lemke.oneuisample.ui.fragments
 import android.app.SearchManager
 import android.content.ComponentName
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
 import android.view.View.VISIBLE
-import android.view.ViewGroup
-import androidx.fragment.app.Fragment
+import androidx.core.widget.SeslScrollable
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import de.lemke.oneuisample.R
 import de.lemke.oneuisample.databinding.FragmentTabDesignSubtabWidgetsBinding
-import de.lemke.oneuisample.databinding.FragmentTabDesignSubtabWidgetsBinding.inflate
 import de.lemke.oneuisample.ui.MainActivity
 import de.lemke.oneuisample.ui.util.autoCleared
 import de.lemke.oneuisample.ui.util.play
 import de.lemke.oneuisample.ui.util.suggestiveSnackBar
 import de.lemke.oneuisample.ui.util.withSystemService
+import dev.oneuiproject.oneui.app.AbsFloatingScrollFragment
 import dev.oneuiproject.oneui.ktx.setEntries
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Job
@@ -40,7 +38,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class SubtabWidgetsFragment : Fragment() {
+class SubtabWidgetsFragment : AbsFloatingScrollFragment(R.layout.fragment_tab_design_subtab_widgets) {
     private val binding by autoCleared { FragmentTabDesignSubtabWidgetsBinding.bind(requireView()) }
     private val faceJsons = listOf("great_face.json", "good_face.json", "checking_face.json", "sad_face.json")
     private val faceJsonNames: List<String>
@@ -52,12 +50,6 @@ class SubtabWidgetsFragment : Fragment() {
                 getString(R.string.face_sad),
             )
     private var progressJob: Job? = null
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View = inflate(inflater, container, false).root
 
     override fun onViewCreated(
         view: View,
@@ -87,6 +79,10 @@ class SubtabWidgetsFragment : Fragment() {
         }
         binding.root.seslSetGoToTopEnabled(true)
     }
+
+    override fun getScrollingView(): SeslScrollable = binding.root
+
+    override fun autoApplyBottomPadding(): Boolean = true
 
     private fun onSwitchToggled() {
         binding.switchBar.setProgressBarVisible(true)
