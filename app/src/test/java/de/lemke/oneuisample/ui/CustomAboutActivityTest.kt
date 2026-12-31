@@ -254,6 +254,14 @@ class CustomAboutActivityTest {
     }
 
     @Test
+    fun headerLinks_haveANameForScreenReaders() {
+        launch {
+            findViewById<View>(R.id.aboutHeaderGithub).contentDescription shouldBe "GitHub"
+            findViewById<View>(R.id.aboutHeaderTelegram).contentDescription shouldBe "Telegram"
+        }
+    }
+
+    @Test
     @Config(sdk = [29], qualifiers = LOW_SCREEN)
     fun lowScreen_showsTheHeader() {
         launch {

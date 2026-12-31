@@ -84,6 +84,7 @@
                         android:layout_height="48dp"
                         android:layout_marginEnd="8dp"
                         android:background="?attr/actionBarItemBackground"
+                        android:contentDescription="@string/github"
                         android:tint="?actionMenuTextColor"
                         app:srcCompat="@drawable/about_page_github" />
 
@@ -92,6 +93,7 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:background="?attr/actionBarItemBackground"
+                        android:contentDescription="@string/telegram"
                         android:tint="?actionMenuTextColor"
                         app:srcCompat="@drawable/about_page_telegram" />
 
