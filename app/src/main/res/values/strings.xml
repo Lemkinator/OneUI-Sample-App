@@ -200,6 +200,7 @@
     <string name="face_sad" translatable="false">Sad Face</string>
 
     <!--Menus-->
+    <string name="more">More</string>
     <string name="popup_menu">Pop-up Menu</string>
     <string name="popup_menu_item_1">Pop-up menu item 1</string>
     <string name="popup_menu_item_2">Pop-up menu item 2</string>

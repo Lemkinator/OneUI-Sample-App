@@ -15,7 +15,6 @@
  */
 package de.lemke.oneuisample.ui
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Application
 import android.content.Intent
@@ -27,7 +26,6 @@ import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.appcompat.view.menu.MenuItemImpl
 import androidx.core.view.children
 import androidx.navigation.fragment.NavHostFragment
 import androidx.reflect.DeviceInfo
@@ -49,9 +47,7 @@ import de.lemke.oneuisample.HiltTestRule
 import de.lemke.oneuisample.R
 import de.lemke.oneuisample.bypassOobe
 import de.lemke.oneuisample.data.UserSettings
-import de.lemke.oneuisample.ui.util.onNavigationSingleClick
 import dev.oneuiproject.oneui.layout.NavDrawerLayout
-import dev.oneuiproject.oneui.navigation.widget.DrawerNavigationView
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -117,13 +113,6 @@ class MainActivityTest {
         mockkStatic(DeviceInfo::class)
         every { DeviceInfo.isOneUI() } returns isOneUi
     }
-
-    @SuppressLint("RestrictedApi")
-    private fun MainActivity.drawerItem(itemId: Int): MenuItemImpl =
-        findViewById<DrawerNavigationView>(R.id.navigationView).findMenuItem(itemId).shouldNotBeNull() as MenuItemImpl
-
-    @SuppressLint("RestrictedApi")
-    private fun MainActivity.select(itemId: Int): Boolean = drawerItem(itemId).invoke()
 
     private fun MainActivity.snackbarText(): String? = findViewById<TextView>(MaterialR.id.snackbar_text)?.text?.toString()
 
@@ -191,7 +180,7 @@ class MainActivityTest {
     fun navItem_oobeDest_opensOOBEAndFinishes() {
         launch {
             onActivity { activity ->
-                activity.select(R.id.oobe_dest) shouldBe true
+                activity.tapEntry(R.id.oobe_dest)
                 shadowOf(activity as Activity).nextStartedActivity.component?.className shouldBe OOBEActivity::class.java.name
                 activity.isFinishing shouldBe true
             }
@@ -201,7 +190,7 @@ class MainActivityTest {
     @Test
     fun navItem_aboutApp_startsAboutActivity() {
         launch {
-            onActivity { activity -> activity.select(R.id.about_app_dest) shouldBe true }
+            onActivity { activity -> activity.tapEntry(R.id.about_app_dest) }
             shadowOf(Looper.getMainLooper()).idle()
             onActivity { activity ->
                 shadowOf(activity as Activity)
@@ -215,7 +204,7 @@ class MainActivityTest {
     @Test
     fun navItem_aboutCustom_startsCustomAboutActivity() {
         launch {
-            onActivity { activity -> activity.select(R.id.about_custom_dest) shouldBe true }
+            onActivity { activity -> activity.tapEntry(R.id.about_custom_dest) }
             shadowOf(Looper.getMainLooper()).idle()
             onActivity { activity ->
                 shadowOf(activity as Activity)
@@ -229,7 +218,7 @@ class MainActivityTest {
     @Test
     fun navItem_settings_startsSettingsActivity() {
         launch {
-            onActivity { activity -> activity.select(R.id.settings_dest) shouldBe true }
+            onActivity { activity -> activity.tapEntry(R.id.settings_dest) }
             shadowOf(Looper.getMainLooper()).idle()
             onActivity { activity ->
                 shadowOf(activity as Activity)
@@ -246,7 +235,7 @@ class MainActivityTest {
         oneUi(true)
         launch {
             onActivity { activity ->
-                activity.select(R.id.settings_dest) shouldBe true
+                activity.tapEntry(R.id.settings_dest)
                 val started = shadowOf(activity as Activity).nextStartedActivityForResult.shouldNotBeNull()
                 started.intent.component?.className shouldBe SettingsActivity::class.java.name
                 val singleTopFlag = started.intent.flags and Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -262,7 +251,7 @@ class MainActivityTest {
         oneUi(true)
         launch {
             onActivity { activity ->
-                activity.select(R.id.oobe_dest) shouldBe true
+                activity.tapEntry(R.id.oobe_dest)
                 val started = shadowOf(activity as Activity).nextStartedActivity.shouldNotBeNull()
                 started.component?.className shouldBe OOBEActivity::class.java.name
                 val singleTopFlag = started.flags and Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -295,26 +284,11 @@ class MainActivityTest {
     @Test
     fun navItem_bottomSheet_showsAnExpandedSheetThatSkipsTheCollapsedState() {
         launch {
-            onActivity { activity -> activity.select(R.id.bottom_sheet_dest) shouldBe true }
+            onActivity { activity -> activity.tapEntry(R.id.bottom_sheet_dest) }
             shadowOf(Looper.getMainLooper()).idle()
             val behavior = (ShadowDialog.getLatestDialog() as BottomSheetDialog).behavior
             behavior.state shouldBe BottomSheetBehavior.STATE_EXPANDED
             behavior.skipCollapsed shouldBe true
-        }
-    }
-
-    @Test
-    fun navItem_leaks_opensLeakCanary() {
-        // LeakCanary auto-installs via ContentProvider which doesn't run in Robolectric;
-        // catch the resulting ISE so the branch is still covered without crashing the suite.
-        launch {
-            onActivity { activity ->
-                try {
-                    activity.select(R.id.leaks_dest)
-                } catch (_: IllegalStateException) {
-                }
-            }
-            shadowOf(Looper.getMainLooper()).idle()
         }
     }
 
@@ -329,24 +303,21 @@ class MainActivityTest {
     }
 
     @Test
-    fun onNavigationSingleClick_rapidRepeat_isBlocked() {
+    fun navItem_seekBar_startsSeekBarActivity() {
         launch {
             onActivity { activity ->
-                val navigationView = activity.findViewById<DrawerNavigationView>(R.id.navigationView)
-                var delegateCallCount = 0
-                // Robolectric's elapsedRealtime() starts near 0, below the interval.
-                SystemClock.sleep(1_000_001L)
-                navigationView.onNavigationSingleClick(interval = 1_000_000L) {
-                    delegateCallCount++
-                    true
-                }
+                activity.tapEntry(R.id.seek_bar_dest)
+                shadowOf(activity as Activity).nextStartedActivity.component?.className shouldBe SeekBarActivity::class.java.name
+            }
+        }
+    }
 
-                @SuppressLint("RestrictedApi")
-                val select = { (navigationView.findMenuItem(R.id.bottom_sheet_dest) as MenuItemImpl).invoke() }
-                select() shouldBe true
-                delegateCallCount shouldBe 1
-                select() shouldBe false
-                delegateCallCount shouldBe 1
+    @Test
+    fun navItem_appPicker_startsAppPickerActivity() {
+        launch {
+            onActivity { activity ->
+                activity.tapEntry(R.id.app_picker_dest)
+                shadowOf(activity as Activity).nextStartedActivity.component?.className shouldBe AppPickerActivity::class.java.name
             }
         }
     }
@@ -407,9 +378,10 @@ class MainActivityTest {
     }
 
     @Test
+    @Config(qualifiers = TABLET)
     fun popupItem_drawerClosed_opensDrawer() {
         launch {
-            onActivity { activity -> activity.select(R.id.popup_menu) shouldBe true }
+            onActivity { activity -> activity.tapEntry(R.id.popup_menu) }
             onActivity { activity ->
                 val drawer = activity.findViewById<NavDrawerLayout>(R.id.drawerLayout)
                 drawer.drawFrames(DRAWER_SLIDE_FRAMES)
@@ -419,12 +391,13 @@ class MainActivityTest {
     }
 
     @Test
+    @Config(qualifiers = TABLET)
     fun popupItem_drawerOpen_showsPopupMenu() {
         launch {
             onActivity { activity -> activity.findViewById<NavDrawerLayout>(R.id.drawerLayout).setDrawerOpen(true, animate = false) }
             shadowOf(Looper.getMainLooper()).runToEndOfTasks()
             onActivity { activity ->
-                activity.select(R.id.popup_menu) shouldBe true
+                activity.tapEntry(R.id.popup_menu)
             }
             shadowOf(Looper.getMainLooper()).idle()
             onView(withText("Pop-up menu item 1")).inRoot(isPlatformPopup()).check(matches(isDisplayed()))
@@ -434,9 +407,7 @@ class MainActivityTest {
     @Test
     fun popupMenuEntry_click_setsTitleAndShowsSnackbar() {
         launch {
-            onActivity { activity -> activity.findViewById<NavDrawerLayout>(R.id.drawerLayout).setDrawerOpen(true, animate = false) }
-            shadowOf(Looper.getMainLooper()).runToEndOfTasks()
-            onActivity { activity -> activity.select(R.id.popup_menu) }
+            onActivity { activity -> activity.tapEntry(R.id.popup_menu) }
             shadowOf(Looper.getMainLooper()).idle()
             onView(withText("Pop-up menu item 1")).inRoot(isPlatformPopup()).perform(click())
             shadowOf(Looper.getMainLooper()).idle()

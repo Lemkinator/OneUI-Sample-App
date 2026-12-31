@@ -25,6 +25,46 @@
         android:title="@string/popup_menu"
         app:actionViewClass="dev.oneuiproject.oneui.navigation.widget.DrawerCategoryItemView" />
 
+    <group
+        android:id="@+id/navigation_pages_group"
+        android:checkableBehavior="single">
+
+        <item
+            android:id="@+id/design_dest"
+            android:icon="@drawable/ic_oui_brush_outline"
+            android:title="@string/design"
+            app:showAsAction="always" />
+
+        <item
+            android:id="@+id/picker_dest"
+            android:icon="@drawable/ic_picker_outline"
+            android:title="@string/picker"
+            app:showAsAction="always" />
+
+        <item
+            android:id="@+id/icons_dest"
+            android:icon="@drawable/ic_oui_sticker_outline"
+            android:title="@string/icons"
+            app:showAsAction="always" />
+
+    </group>
+
+    <group android:id="@+id/navigation_screens_group">
+
+        <item
+            android:id="@+id/seek_bar_dest"
+            android:icon="@drawable/drawer_page_icon_seekbar"
+            android:title="@string/seek_bar"
+            app:showAsAction="always" />
+
+        <item
+            android:id="@+id/app_picker_dest"
+            android:icon="@drawable/ic_oui_all_apps"
+            android:title="@string/app_picker"
+            app:showAsAction="always" />
+
+    </group>
+
     <group android:id="@+id/navigation_general_group">
 
         <item

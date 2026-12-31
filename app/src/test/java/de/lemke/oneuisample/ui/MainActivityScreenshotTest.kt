@@ -26,7 +26,9 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.viewpager2.widget.ViewPager2
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.lemke.oneuisample.HiltTestRule
@@ -145,5 +147,25 @@ class MainActivityScreenshotTest {
     @Config(qualifiers = "+night")
     fun mainActivity_icons_dark() {
         captureMainScreenshot("src/test/screenshots/main_icons_dark.png", navDestId = R.id.icons_dest)
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    private fun captureMoreScreenshot(fileName: String) {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            shadowOf(Looper.getMainLooper()).idle()
+            scenario.onActivity { it.touchMore() }
+            captureScreenRoboImage(fileName)
+        }
+    }
+
+    @Test
+    fun mainActivity_more_light() {
+        captureMoreScreenshot("src/test/screenshots/main_more_light.png")
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun mainActivity_more_dark() {
+        captureMoreScreenshot("src/test/screenshots/main_more_dark.png")
     }
 }

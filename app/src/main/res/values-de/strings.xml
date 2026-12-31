@@ -142,6 +142,7 @@
     <string name="transparent_themed">Transparent Themed</string>
 
     <!--Menus-->
+    <string name="more">Mehr</string>
     <string name="popup_menu">Pop-up-Menü</string>
     <string name="popup_menu_item_1">Pop-up-Menüpunkt 1</string>
     <string name="popup_menu_item_2">Pop-up-Menüpunkt 2</string>
