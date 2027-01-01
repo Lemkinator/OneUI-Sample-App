@@ -19,10 +19,14 @@ import android.app.Activity
 import android.os.Bundle
 import android.os.Looper
 import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.NavHostFragment
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.lemke.oneuisample.HiltTestRule
@@ -35,6 +39,7 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import javax.inject.Inject
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -65,6 +70,9 @@ class MainActivityNavigationTest {
         hiltRule.inject()
         userSettings.bypassOobe()
     }
+
+    @After
+    fun restoreTouchMode() = InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
@@ -181,15 +189,28 @@ class MainActivityNavigationTest {
             activity.shouldShow("Picker", "TabPickerFragment")
         }
 
-    @Test
-    fun clickOnMore_asTalkBackAndAKeyboardSendIt_opensTheSameEntries() =
+    private fun shouldOpenTheEntries(openMore: (View) -> Unit) =
         launchActivity { activity ->
             activity.tapTab(R.id.picker_dest)
-            activity.moreTab.view.performClick()
+            openMore(activity.moreTab.view)
             idle()
             activity.shouldShow("Picker", "TabPickerFragment")
             shownGrids.single().titles.first() shouldBe "SeekBar"
         }
+
+    @Test
+    fun talkBackClickOnMore_opensTheSameEntries() =
+        shouldOpenTheEntries { it.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null) }
+
+    @Test
+    fun enterKeyOnMore_opensTheSameEntries() {
+        // The window takes over the touch mode as it opens.
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        shouldOpenTheEntries { more ->
+            more.requestFocus() shouldBe true
+            listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { more.dispatchKeyEvent(KeyEvent(it, KeyEvent.KEYCODE_ENTER)) }
+        }
+    }
 
     @Test
     fun pageChange_whileMoreIsOpen_movesTheTabAndKeepsTheEntries() =
