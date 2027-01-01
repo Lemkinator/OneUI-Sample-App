@@ -73,9 +73,10 @@ How to add the library is in its [README](https://github.com/tribalfs/oneui-desi
 <summary><b>Build it yourself</b></summary>
 <br>
 
-1. Create a GitHub [token](https://github.com/settings/tokens/new) with the scope `read:packages`, because the One UI design library is on GitHub Packages.
-2. Set your user name and the token as `GH_USERNAME` and `GH_ACCESS_TOKEN` in the environment, or as `ghUsername` and `ghAccessToken` in the `gradle.properties` of your user folder.
-3. Connect a phone and run `./gradlew installDebug`. The debug app stands beside the released one.
+1. Install [Android Studio](https://developer.android.com/studio), which brings the Android SDK and a JDK. For builds in a terminal, set `ANDROID_HOME` to the SDK and `JAVA_HOME` to the JDK.
+2. Create a GitHub [token](https://github.com/settings/tokens/new) with the scope `read:packages`, because the One UI design library is on GitHub Packages.
+3. Set your username and the token as `GH_USERNAME` and `GH_ACCESS_TOKEN` in the environment, or as `ghUsername` and `ghAccessToken` in `~/.gradle/gradle.properties`.
+4. Connect a phone and run `./gradlew installDebug`. The debug app stands beside the released one.
 
 The rules of the code are in [CLAUDE.md](CLAUDE.md).
 
