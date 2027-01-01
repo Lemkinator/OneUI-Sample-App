@@ -124,18 +124,24 @@ class CustomAboutActivity : AppCompatActivity() {
             triggerStateFlow = callbackIsActive,
             onBackPressed = {
                 binding.aboutAppBar.setExpanded(true)
-                isBackProgressing = false
-                isExpanding = false
+                finishBackGesture()
             },
             onBackStarted = { isBackProgressing = true },
             onBackProgressed = { applyBackProgress(it.progress) },
             onBackCancelled = {
                 binding.aboutAppBar.setExpanded(false)
-                isBackProgressing = false
-                isExpanding = false
+                finishBackGesture()
             },
         )
     }
+
+    private fun finishBackGesture() {
+        isBackProgressing = false
+        isExpanding = false
+        if (!showsExpandableHeader(resources.configuration)) updateCallbackState(false)
+    }
+
+    private fun showsExpandableHeader(config: Configuration) = config.orientation != ORIENTATION_LANDSCAPE && !isInMultiWindowMode
 
     private fun applyBackProgress(progress: Float) {
         val interpolatedProgress = progressInterpolator.getInterpolation(progress)
@@ -150,7 +156,7 @@ class CustomAboutActivity : AppCompatActivity() {
 
     @SuppressLint("RestrictedApi")
     private fun refreshAppBar(config: Configuration) {
-        if (config.orientation != ORIENTATION_LANDSCAPE && !isInMultiWindowMode) {
+        if (showsExpandableHeader(config)) {
             binding.aboutAppBar.apply {
                 seslSetCustomHeightProportion(true, EXPANDED_HEIGHT_PROPORTION)
                 addOnOffsetChangedListener(appBarListener)

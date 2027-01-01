@@ -360,6 +360,44 @@ class CustomAboutActivityTest {
     }
 
     @Test
+    fun backGesture_finishedAfterRotatingToLandscape_disablesTheCallback() {
+        withController { controller ->
+            controller.startBackGestureThen { orientation = Configuration.ORIENTATION_LANDSCAPE }
+            controller.get().onBackPressedDispatcher.onBackPressed()
+            shadowOf(Looper.getMainLooper()).idle()
+            controller.get().backCallbackActive shouldBe false
+        }
+    }
+
+    @Test
+    fun backGesture_cancelledAfterRotatingToLandscape_disablesTheCallback() {
+        withController { controller ->
+            controller.startBackGestureThen { orientation = Configuration.ORIENTATION_LANDSCAPE }
+            controller.get().onBackPressedDispatcher.dispatchOnBackCancelled()
+            shadowOf(Looper.getMainLooper()).idle()
+            controller.get().backCallbackActive shouldBe false
+        }
+    }
+
+    @Test
+    fun backGesture_cancelledAfterEnteringMultiWindow_disablesTheCallback() {
+        withController { controller ->
+            (shadowOf(controller.get() as Activity) as ShadowActivity).setInMultiWindowMode(true)
+            controller.startBackGestureThen { screenWidthDp += 1 }
+            controller.get().onBackPressedDispatcher.dispatchOnBackCancelled()
+            shadowOf(Looper.getMainLooper()).idle()
+            controller.get().backCallbackActive shouldBe false
+        }
+    }
+
+    private fun ActivityController<CustomAboutActivity>.startBackGestureThen(change: Configuration.() -> Unit) {
+        get().collapseAppBar()
+        get().onBackPressedDispatcher.dispatchOnBackStarted(BackEventCompat(0f, 0f, 0f, BackEventCompat.EDGE_LEFT))
+        changeConfiguration(change)
+        get().backCallbackActive shouldBe true
+    }
+
+    @Test
     fun backGesture_pressed_expandsAppBarAndDisablesCallback() {
         ActivityScenario.launch<CustomAboutActivity>(Intent(context, CustomAboutActivity::class.java)).use { scenario ->
             shadowOf(Looper.getMainLooper()).idle()
