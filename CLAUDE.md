@@ -44,6 +44,10 @@ emulator as an `EMULATOR` error condition) — never in CI, only after touching 
 benchmarked journey. Read the delta between compilation modes rather than absolute ms; don't gate or
 store history. Set `ANDROID_SERIAL` to a test phone: the run uses the application ID of the installed release app.
 
+## README
+
+If a change makes a statement in `README.md` wrong or adds a main feature, update the README in the same branch.
+
 ## Private Dependencies (Required for Build)
 
 `oneui-design` is hosted on a private GitHub Maven repo. The access token needs the `read:packages` scope. Create it at
