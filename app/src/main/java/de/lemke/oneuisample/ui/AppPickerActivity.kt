@@ -41,7 +41,6 @@ import de.lemke.oneuisample.ui.util.collectState
 import de.lemke.oneuisample.ui.util.play
 import de.lemke.oneuisample.ui.util.showSoftInput
 import de.lemke.oneuisample.ui.util.suggestiveSnackBar
-import de.lemke.oneuisample.ui.util.useSolidSearchPlate
 import dev.oneuiproject.oneui.app.AbsFloatingScrollActivity
 import dev.oneuiproject.oneui.ktx.dpToPx
 import dev.oneuiproject.oneui.ktx.setEntries
@@ -115,7 +114,6 @@ class AppPickerActivity : AbsFloatingScrollActivity() {
             R.id.menu_app_picker_search -> {
                 binding.toolbarLayout.startSearchMode(
                     onStart = {
-                        it.useSolidSearchPlate()
                         it.queryHint = getString(R.string.search_apps)
                         it.showSoftInput()
                         binding.appPickerSpinner.isEnabled = false

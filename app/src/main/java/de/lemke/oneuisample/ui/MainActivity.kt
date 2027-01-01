@@ -18,9 +18,7 @@ package de.lemke.oneuisample.ui
 import android.content.Intent
 import android.content.Intent.ACTION_SEARCH
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.MenuItem
-import android.view.MotionEvent
 import android.view.View
 import androidx.annotation.VisibleForTesting
 import androidx.annotation.VisibleForTesting.Companion.PRIVATE
@@ -32,8 +30,6 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.navOptions
-import com.google.android.material.tabs.TabLayout
-import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
 import dagger.hilt.android.AndroidEntryPoint
 import de.lemke.oneuisample.BuildConfig.FIRST_RUN_SKIPPABLE
 import de.lemke.oneuisample.BuildConfig.VERSION_CODE
@@ -55,7 +51,6 @@ import dev.oneuiproject.oneui.layout.suggestion.ButtonData
 import dev.oneuiproject.oneui.layout.suggestion.SuggestAppBarData
 import dev.oneuiproject.oneui.navigation.setupNavigation
 import javax.inject.Inject
-import dev.oneuiproject.oneui.design.R as designR
 
 @AndroidEntryPoint
 class MainActivity : AbsFloatingScrollActivity() {
@@ -114,30 +109,6 @@ class MainActivity : AbsFloatingScrollActivity() {
         // The library's own listener knows only the pages.
         binding.bottomTab.setOnMenuItemClickListener(::selectPageOrEntry)
         binding.bottomTab.setOverflowTabLabel(getString(R.string.more))
-        binding.bottomTab.addOnTabSelectedListener(
-            object : OnTabSelectedListener {
-                override fun onTabSelected(tab: TabLayout.Tab) {
-                    if (tab.id == designR.id.bottom_tab_menu_show_grid_dialog) openMore(tab.view)
-                }
-
-                override fun onTabUnselected(tab: TabLayout.Tab) { /* no-op */ }
-
-                override fun onTabReselected(tab: TabLayout.Tab) { /* no-op */ }
-            },
-        )
-    }
-
-    /** Only a touch opens the entries behind More. A click, which TalkBack and a keyboard send, selects the tab instead. */
-    private fun openMore(more: View) {
-        binding.bottomTab.post {
-            binding.bottomTab.setSelectedItem(currentPage.id)
-            val now = SystemClock.uptimeMillis()
-            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
-                val touch = MotionEvent.obtain(now, now, action, 0f, 0f, 0)
-                more.dispatchTouchEvent(touch)
-                touch.recycle()
-            }
-        }
     }
 
     private fun selectPageOrEntry(item: MenuItem): Boolean {

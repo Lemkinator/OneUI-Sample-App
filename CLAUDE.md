@@ -189,8 +189,7 @@ use the inline form), plus one source-level suppress:
 **Navigation** - Navigation Component (`main_navigation.xml`) handles the pages Design, Picker and Icons; every other menu item is an entry
 that `MainActivity.onNavigationItemSelected` opens. A phone has a `BottomTabLayout` with the entries behind More and no drawer; a tablet
 (`setupAdaptiveNavigation`) has pages and entries in the drawer and no tab bar. An entry belongs in `bottom_tabs.xml` and `menu_navigation.xml`.
-More answers only a touch in the library, so `openMore` turns a TalkBack or keyboard click into one. The entries About, CustomAbout and
-Settings and the header About button launch via `popOverOrStartActivity` (`ui/util/PopOverOrStartActivityUtils.kt`; pop-over on a One UI
+The entries About, CustomAbout and Settings and the header About button launch via `popOverOrStartActivity` (`ui/util/PopOverOrStartActivityUtils.kt`; pop-over on a One UI
 tablet layout, plain launch otherwise); every other activity launch, including CustomAbout from Settings, uses
 `startActivity(Intent(...))`. `singleClick` debounces rapid taps on an entry.
 

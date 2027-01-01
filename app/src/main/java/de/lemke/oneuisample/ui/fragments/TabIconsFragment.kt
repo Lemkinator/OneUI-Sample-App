@@ -53,7 +53,6 @@ import de.lemke.oneuisample.ui.util.play
 import de.lemke.oneuisample.ui.util.showSoftInput
 import de.lemke.oneuisample.ui.util.showTipPopup
 import de.lemke.oneuisample.ui.util.suggestiveSnackBar
-import de.lemke.oneuisample.ui.util.useSolidSearchPlate
 import dev.oneuiproject.oneui.ktx.clearBadge
 import dev.oneuiproject.oneui.ktx.dpToPx
 import dev.oneuiproject.oneui.ktx.getRoundedCornerColor
@@ -117,7 +116,6 @@ class TabIconsFragment : AbsBaseFragment(R.layout.fragment_tab_icons) {
             ) {
                 userSettings.searchActive = isActive
                 if (isActive) {
-                    searchView.useSolidSearchPlate()
                     searchView.setQuery(userSettings.search, false)
                     searchView.showSoftInput()
                     searchView.seslSetOverflowMenuButtonIcon(
