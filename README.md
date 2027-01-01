@@ -47,14 +47,15 @@ Try the [One UI design library](https://github.com/tribalfs/oneui-design) on you
 | [Switch bar](app/src/main/java/de/lemke/oneuisample/ui/SwitchBarActivity.kt) | A page with one main switch |
 | [Settings](app/src/main/java/de/lemke/oneuisample/ui/SettingsActivity.kt) | Preferences with cards |
 | [About](app/src/main/java/de/lemke/oneuisample/ui/AboutActivity.kt), [Own about page](app/src/main/java/de/lemke/oneuisample/ui/CustomAboutActivity.kt) | The ready page of the library, and one of your own |
+| [Licenses](app/src/main/java/de/lemke/oneuisample/ui/LibsActivity.kt) | List of the libraries in the app, with their license texts |
 | [First start](app/src/main/java/de/lemke/oneuisample/ui/OOBEActivity.kt) | Welcome page |
-| [Quick settings tile](app/src/main/java/de/lemke/oneuisample/ui/QSTileService.kt), [Lock screen widget](app/src/main/java/de/lemke/oneuisample/ui/FaceWidgetReceiver.kt) | Shown by the system, outside the app |
+| [Quick settings tile](app/src/main/java/de/lemke/oneuisample/ui/QSTileService.kt), [Lock screen widget](app/src/main/java/de/lemke/oneuisample/ui/FaceWidgetReceiver.kt) | Shown by the system, outside the app. The widget works on Samsung phones |
 
 English and German, light and dark, for phone and tablet.
 
 ## Use it in your app
 
-How to add the library is in its [README](https://github.com/tribalfs/oneui-design#readme). It replaces some AndroidX modules, so an app must exclude the originals: see [`build.gradle.kts`](build.gradle.kts). This app needs no other library of mine, so you can take over single files. The helpers are in [`ui/util`](app/src/main/java/de/lemke/oneuisample/ui/util).
+How to add the library is in its [README](https://github.com/tribalfs/oneui-design#readme). It replaces some AndroidX modules, so an app must exclude the originals: see [`build.gradle.kts`](build.gradle.kts). This app needs no other library of mine, so you can copy single files. Many of them also need the resources (`R`), [`UserSettings`](app/src/main/java/de/lemke/oneuisample/data/UserSettings.kt) or the helpers in [`ui/util`](app/src/main/java/de/lemke/oneuisample/ui/util).
 
 ## Report a problem
 
